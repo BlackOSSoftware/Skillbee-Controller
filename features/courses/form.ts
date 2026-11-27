@@ -32,6 +32,7 @@ export interface CourseFormValues {
   durationValue: string;
   durationUnit: DurationUnit;
   isFeatured: boolean;
+  chatEnabled: boolean;
   sortOrder: string;
   learningObjectives: Array<{ title: string; description: string }>;
   requirements: string[];
@@ -141,6 +142,7 @@ export function initialCourseValues(course?: Course | null): CourseFormValues {
     durationValue: num(course?.durationValue ?? 0),
     durationUnit: course?.durationUnit ?? 'hours',
     isFeatured: course?.isFeatured ?? false,
+    chatEnabled: course?.chatEnabled ?? true,
     sortOrder: num(course?.sortOrder ?? 0),
     learningObjectives: (course?.learningObjectives ?? []).map((o) => ({ title: o.title, description: o.description ?? '' })),
     requirements: course?.requirements ?? [],
@@ -227,6 +229,7 @@ export function toCourseInput(v: CourseFormValues): Required<Omit<CourseInput, '
     durationValue: Number(v.durationValue || 0),
     durationUnit: v.durationUnit,
     isFeatured: v.isFeatured,
+    chatEnabled: v.chatEnabled,
     sortOrder: Number(v.sortOrder || 0),
     learningObjectives: v.learningObjectives
       .filter((o) => o.title.trim())

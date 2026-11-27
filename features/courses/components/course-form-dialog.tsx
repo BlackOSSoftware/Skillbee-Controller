@@ -864,6 +864,7 @@ export function CourseFormDialog({ mode, course, onClose, onSaved }: CourseFormD
                 <Panel title="Visibility & enrollment">
                   <div className="space-y-3">
                     <Toggle id="course-featured" label="Featured" description="Highlight the course in featured listings." checked={values.isFeatured} onChange={(v) => patch({ isFeatured: v })} />
+                    <Toggle id="course-chat" label="Course chat" description="Let enrolled students message the instructor or support team for this course." checked={values.chatEnabled} onChange={(v) => patch({ chatEnabled: v })} />
                     <Field id="course-sort" label="Sort order" error={err('sortOrder')} hint="Lower numbers appear first when sorted by order.">
                       <Input id="course-sort" type="number" step={1} value={values.sortOrder} onChange={(e) => patch({ sortOrder: e.target.value }, ['sortOrder'])} aria-invalid={Boolean(err('sortOrder'))} aria-describedby="course-sort-msg" />
                     </Field>

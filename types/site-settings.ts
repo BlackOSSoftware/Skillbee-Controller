@@ -11,6 +11,7 @@ export interface SiteContact {
   country: string;
   postalCode: string;
   gstin: string;
+  isoCertification: string;
   businessHours: string;
 }
 

@@ -19,6 +19,16 @@ export const liveApplicationsService = {
     return { data: res.data.data, pagination: res.data.pagination };
   },
 
+  /** GET /admin/live-course-applications/export — CSV download honoring filters. */
+  async exportCsv(params: LiveApplicationListParams): Promise<Blob> {
+    const { page: _p, limit: _l, ...filters } = params;
+    const res = await apiClient.get('/admin/live-course-applications/export', {
+      params: compactParams(filters),
+      responseType: 'blob',
+    });
+    return res.data as Blob;
+  },
+
   /** GET /admin/live-course-applications/:id */
   async get(id: string): Promise<LiveCourseApplication> {
     const res = await apiClient.get<ApiEnvelope<LiveCourseApplication>>(

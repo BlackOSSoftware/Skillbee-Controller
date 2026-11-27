@@ -18,6 +18,8 @@ import { ENQUIRY_CATEGORY_LABEL, SupportStatusBadge } from '../display';
 import { ENQUIRY_STAT_KEYS, useEnquiryList, useEnquiryStats, type EnquiryStatKey } from '../hooks';
 import { EnquiryDrawer } from './enquiry-drawer';
 import { EnquiryStatusDialog } from './enquiry-actions';
+import { CourseApplications } from './course-applications';
+import type { ApplicationType } from '@/types/live-applications';
 
 const PAGE_SIZES = [10, 20, 50];
 
@@ -34,7 +36,23 @@ const SORT_OPTIONS = [
   { value: 'last_activity', label: 'Recent activity' },
 ] as const;
 
+type EnquiryView = 'all' | 'live' | 'prerecorded' | 'enquiries';
+
+const ENQUIRY_VIEWS: Array<{ id: EnquiryView; label: string }> = [
+  { id: 'all', label: 'All Applications' },
+  { id: 'live', label: 'Live Session Applications' },
+  { id: 'prerecorded', label: 'Prerecorded Course Applications' },
+  { id: 'enquiries', label: 'Website Enquiries' },
+];
+
+const VIEW_TO_TYPE: Record<Exclude<EnquiryView, 'enquiries'>, ApplicationType | undefined> = {
+  all: undefined,
+  live: 'LIVE_SESSION',
+  prerecorded: 'PRERECORDED',
+};
+
 export function EnquiriesManagement() {
+  const [view, setView] = useState<EnquiryView>('all');
   const stats = useEnquiryStats();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<SupportStatus | ''>('');
@@ -76,6 +94,15 @@ export function EnquiriesManagement() {
 
   const statActive = (key: EnquiryStatKey) => (key === 'all' ? !status : status === key);
 
+  if (view !== 'enquiries') {
+    return (
+      <div className="space-y-4">
+        <EnquiryViewTabs view={view} onChange={setView} />
+        <CourseApplications applicationType={VIEW_TO_TYPE[view]} />
+      </div>
+    );
+  }
+
   function clearAll() {
     setSearch('');
     setStatus('');
@@ -100,6 +127,9 @@ export function EnquiriesManagement() {
 
   return (
     <>
+      <div className="mb-4">
+        <EnquiryViewTabs view={view} onChange={setView} />
+      </div>
       <section aria-label="Enquiry overview" className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {ENQUIRY_STAT_KEYS.map((key) => {
           const meta = STAT_CARD[key];
@@ -322,5 +352,33 @@ export function EnquiriesManagement() {
       {viewing ? <EnquiryDrawer key={viewing.id} seed={viewing} onClose={() => setViewing(null)} /> : null}
       {statusDialog ? <EnquiryStatusDialog enquiry={statusDialog.enquiry} target={statusDialog.target} onClose={() => setStatusDialog(null)} /> : null}
     </>
+  );
+}
+
+function EnquiryViewTabs({ view, onChange }: { view: EnquiryView; onChange: (v: EnquiryView) => void }) {
+  return (
+    <div
+      role="tablist"
+      aria-label="Website enquiry sections"
+      className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line [scrollbar-width:none]"
+    >
+      {ENQUIRY_VIEWS.map((t) => (
+        <button
+          key={t.id}
+          type="button"
+          role="tab"
+          aria-selected={view === t.id}
+          onClick={() => onChange(t.id)}
+          className={cn(
+            '-mb-px shrink-0 border-b-2 px-3 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/35',
+            view === t.id
+              ? 'border-primary font-semibold text-ink'
+              : 'border-transparent text-ink-muted hover:text-ink'
+          )}
+        >
+          {t.label}
+        </button>
+      ))}
+    </div>
   );
 }

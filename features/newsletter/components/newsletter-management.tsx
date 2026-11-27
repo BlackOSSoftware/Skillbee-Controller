@@ -214,7 +214,7 @@ function SubscribersPanel() {
                     : rows.map((s) => (
                         <tr key={s.id} className="group align-top transition-colors hover:bg-surface-2/50">
                           <td className="py-3.5 pl-5 pr-3">
-                            <button type="button" onClick={() => setViewing(s)} className="block max-w-0 truncate text-left font-medium text-ink group-hover:text-primary" title={s.email}>
+                            <button type="button" onClick={() => setViewing(s)} className="block max-w-[16rem] truncate text-left font-medium text-ink group-hover:text-primary lg:max-w-[22rem]" title={s.email}>
                               {s.email}
                             </button>
                           </td>
@@ -353,7 +353,7 @@ function CampaignsPanel() {
                     : rows.map((c) => (
                         <tr key={c.id} className="group align-top transition-colors hover:bg-surface-2/50">
                           <td className="py-3.5 pl-5 pr-3">
-                            <button type="button" onClick={() => setViewing(c)} className="block max-w-0 truncate text-left font-medium text-ink group-hover:text-primary" title={c.subject}>
+                            <button type="button" onClick={() => setViewing(c)} className="block max-w-[16rem] truncate text-left font-medium text-ink group-hover:text-primary lg:max-w-[24rem]" title={c.subject}>
                               {c.subject}
                             </button>
                           </td>

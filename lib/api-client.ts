@@ -50,7 +50,47 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean };
+type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean; _networkRetries?: number };
+
+/**
+ * Connection-level failures only — the request never reached the server
+ * (e.g. backend still booting). Timeouts are excluded: the request may have
+ * arrived, so retrying could duplicate non-idempotent calls.
+ */
+const CONNECTION_ERROR_CODES = new Set([
+  'ERR_NETWORK',
+  'ECONNREFUSED',
+  'ERR_CONNECTION_REFUSED',
+  'ENOTFOUND',
+  'EAI_AGAIN',
+  'ECONNRESET',
+  'ERR_CONNECTION_RESET',
+]);
+
+function isConnectionError(error: AxiosError): boolean {
+  return !error.response && typeof error.code === 'string' && CONNECTION_ERROR_CODES.has(error.code);
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Retry a request that never reached the server (backend cold start, brief drops). */
+async function retryOnConnectionError(error: AxiosError, client: typeof apiClient): Promise<unknown> {
+  const original = error.config as RetriableConfig | undefined;
+  if (isConnectionError(error) && original && (original._networkRetries ?? 0) < 2) {
+    original._networkRetries = (original._networkRetries ?? 0) + 1;
+    await delay(original._networkRetries === 1 ? 800 : 1600);
+    return client(original);
+  }
+  return Promise.reject(error);
+}
+
+// Refresh calls get the same cold-start protection without recursing into the 401 interceptor.
+refreshClient.interceptors.response.use(
+  (response) => response,
+  (error: AxiosError) => retryOnConnectionError(error, refreshClient)
+);
 
 apiClient.interceptors.response.use(
   (response) => response,
@@ -59,6 +99,11 @@ apiClient.interceptors.response.use(
     const status = error.response?.status;
     const url = original?.url || '';
     const skipRefresh = AUTH_PATHS_WITHOUT_REFRESH.some((p) => url.startsWith(p));
+
+    // Backend cold start: connection refused before the server was listening.
+    if (isConnectionError(error)) {
+      return retryOnConnectionError(error, apiClient);
+    }
 
     // Learner 403s (not enrolled, scheduled) are content gates, not role changes
     if (status === 403 && !url.startsWith('/auth/') && !url.startsWith('/learning/')) {

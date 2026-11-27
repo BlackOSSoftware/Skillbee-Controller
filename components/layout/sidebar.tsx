@@ -103,7 +103,7 @@ export function Sidebar({ mobileOpen, onClose, collapsed = false }: SidebarProps
       <aside
         className={cn(
           'fixed inset-y-0 left-0 z-40 flex flex-col border-r border-sidebar-line bg-linear-to-b from-sidebar to-sidebar-2 text-sidebar-ink transition-[width,transform] duration-300 ease-out lg:translate-x-0',
-          collapsed ? 'w-16' : 'w-64',
+          collapsed ? 'w-16' : 'w-72',
           'shadow-[1px_0_24px_-12px_rgb(45_49_66/0.12)] dark:shadow-[1px_0_24px_-12px_rgb(0_0_0/0.5)]',
           mobileOpen ? 'translate-x-0 shadow-pop' : '-translate-x-full lg:translate-x-0'
         )}
@@ -119,7 +119,7 @@ export function Sidebar({ mobileOpen, onClose, collapsed = false }: SidebarProps
             <BrandMark size={36} priority />
             {!collapsed ? (
               <span className="leading-tight">
-                <span className="block text-[15px] font-bold tracking-tight text-sky-500 dark:text-sky-400">SkillBee</span>
+                <span className="block text-[15px] font-bold tracking-tight text-sky-600 dark:text-sky-300">SkillBee</span>
                 <span className="block text-[11px] font-medium text-sidebar-ink-subtle">Admin console</span>
               </span>
             ) : null}
@@ -133,7 +133,7 @@ export function Sidebar({ mobileOpen, onClose, collapsed = false }: SidebarProps
           </button>
         </div>
 
-        <nav ref={navRef} className="sidebar-scroll flex-1 overflow-y-auto px-3 pb-6 pt-4">
+        <nav ref={navRef} className="sidebar-scroll flex-1 overflow-y-auto overscroll-contain px-3 pb-6 pt-4">
           {MODULE_GROUP_ORDER.map((group) => {
             const items = modules.filter((m) => m.group === group);
             if (!items.length) return null;
@@ -141,7 +141,7 @@ export function Sidebar({ mobileOpen, onClose, collapsed = false }: SidebarProps
             return (
               <div key={group} className={cn('mb-5 last:mb-0', collapsed && 'mb-3')}>
                 {!collapsed ? (
-                  <p className="flex items-center gap-2 px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-sidebar-ink-subtle">
+                  <p className="flex items-center gap-2 px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-sidebar-ink-subtle">
                     <span className={cn('size-1.5 rounded-full opacity-80', tone.dot)} aria-hidden />
                     {group}
                   </p>
@@ -159,7 +159,7 @@ export function Sidebar({ mobileOpen, onClose, collapsed = false }: SidebarProps
                           href={item.href}
                           onClick={onClose}
                           aria-current={active ? 'page' : undefined}
-                          title={collapsed ? item.label : undefined}
+                          title={item.label}
                           className={cn(
                             'group relative flex items-center gap-3 rounded-lg py-1.5 text-[13px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
                             collapsed ? 'justify-center px-2' : 'pl-2 pr-2.5',
@@ -185,7 +185,7 @@ export function Sidebar({ mobileOpen, onClose, collapsed = false }: SidebarProps
                           </span>
                           {!collapsed ? (
                             <>
-                              <span className="flex-1 truncate transition-transform duration-200 motion-safe:group-hover:translate-x-0.5">{item.label}</span>
+                              <span className="min-w-0 flex-1 leading-snug transition-transform duration-200 motion-safe:group-hover:translate-x-0.5">{item.label}</span>
                               {hint ? (
                                 <span className={cn('inline-flex shrink-0 items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium ring-1 ring-inset', hint.className)}>{hint.label}</span>
                               ) : null}

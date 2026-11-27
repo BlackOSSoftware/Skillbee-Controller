@@ -1,14 +1,17 @@
 'use client';
 
-import { BadgeCheck, BookOpen, CircleCheck, CircleDashed, CircleSlash, UserX } from 'lucide-react';
+import { BadgeCheck, BookOpen, CircleCheck, CircleDashed, CircleSlash, MessageCircle, UserX } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states';
 import { useAuth } from '@/hooks/use-auth';
 import { formatDate, formatRelative, titleCase } from '@/lib/format';
-import { displayName } from '@/lib/roles';
+import { displayName, isAdminRole, isSuperAdmin, ROLE_SLUGS } from '@/lib/roles';
+import { queryKeys } from '@/lib/query-keys';
+import { chatService } from '@/services/chat.service';
 import type { UserStatus } from '@/types/auth';
 import type { Instructor } from '@/types/instructors';
 import { UserAvatar } from '@/features/users/components/user-avatar';
@@ -36,6 +39,46 @@ function Verified({ ok }: { ok: boolean | undefined }) {
     <span className="inline-flex items-center gap-1 text-ink-subtle">
       <CircleDashed className="size-3.5" aria-hidden /> Not verified
     </span>
+  );
+}
+
+function ChatPermissionToggle({ instructor }: { instructor: Instructor }) {
+  const queryClient = useQueryClient();
+  const enabled = instructor.chatEnabled !== false;
+  const mutation = useMutation({
+    mutationFn: (chatEnabled: boolean) => chatService.setInstructorChatPermission(instructor.id, chatEnabled),
+    onSuccess: (res) => {
+      queryClient.setQueryData(queryKeys.instructors.detail(instructor.id), (old: Instructor | undefined) =>
+        old ? { ...old, chatEnabled: res.chatEnabled } : old
+      );
+      queryClient.setQueryData<{ members: Instructor[] }>(queryKeys.instructors.roster(), (old) =>
+        old ? { ...old, members: old.members.map((m) => (m.id === instructor.id ? { ...m, chatEnabled: res.chatEnabled } : m)) } : old
+      );
+    },
+  });
+
+  return (
+    <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
+      <dt className="flex items-center gap-2 text-ink-muted">
+        <MessageCircle className="size-4" aria-hidden /> Student chat
+      </dt>
+      <dd className="flex items-center gap-3">
+        <span className="text-xs text-ink-subtle">{enabled ? 'Students can message' : 'Messaging disabled'}</span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={enabled}
+          aria-label="Allow students to chat with this instructor"
+          disabled={mutation.isPending}
+          onClick={() => mutation.mutate(!enabled)}
+          className={`relative h-5.5 w-10 shrink-0 rounded-full transition-colors disabled:opacity-50 ${enabled ? 'bg-primary' : 'bg-surface-2 ring-1 ring-line'}`}
+        >
+          <span
+            className={`absolute top-0.5 size-4.5 rounded-full bg-white shadow transition-all ${enabled ? 'left-[18px]' : 'left-0.5'}`}
+          />
+        </button>
+      </dd>
+    </div>
   );
 }
 
@@ -125,6 +168,9 @@ export function InstructorDrawer({ instructorId, onClose, onStatusAction, status
               </Row>
               <Row label="Last login">{instructor.lastLogin ? formatRelative(instructor.lastLogin) : 'Never'}</Row>
               <Row label="Joined">{formatDate(instructor.createdAt)}</Row>
+              {instructor.role?.slug === ROLE_SLUGS.INSTRUCTOR && (isAdminRole(actor) || isSuperAdmin(actor)) ? (
+                <ChatPermissionToggle instructor={instructor} />
+              ) : null}
             </dl>
           </section>
 

@@ -7,6 +7,8 @@ import type {
   CreateCampaignInput,
   NewsletterCampaign,
   NewsletterSubscriber,
+  SendBroadcastInput,
+  SendBroadcastResponse,
   SubscriberListParams,
   SubscriberStatus,
   SubscribersResponse,
@@ -52,6 +54,12 @@ export const newsletterService = {
 
   async getCampaign(id: string): Promise<NewsletterCampaign> {
     const res = await apiClient.get<ApiEnvelope<NewsletterCampaign>>(`/admin/newsletter/campaigns/${id}`);
+    return res.data.data;
+  },
+
+  /** Queues a branded email to a targeted audience (users / course enrollees / all users). */
+  async sendBroadcast(input: SendBroadcastInput): Promise<SendBroadcastResponse> {
+    const res = await apiClient.post<ApiEnvelope<SendBroadcastResponse>>('/admin/newsletter/send', input);
     return res.data.data;
   },
 };

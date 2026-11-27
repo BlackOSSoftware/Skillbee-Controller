@@ -24,6 +24,7 @@ import { cn } from '@/lib/cn';
 import { useToast } from '@/providers/toast-provider';
 import type { SiteContact, SiteSettingsAdmin, SocialLinks, UpdateSiteSettingsInput } from '@/types/site-settings';
 import { usePublicSiteSettings, useSiteSettingsAdmin, useUpdateSiteSettings } from '../hooks';
+import { AnnouncementsManager } from './announcements-manager';
 
 const CONTACT_FIELDS: { key: keyof SiteContact; label: string; hint?: string; textarea?: boolean; max: number }[] = [
   { key: 'companyName', label: 'Company name', max: 200 },
@@ -37,6 +38,7 @@ const CONTACT_FIELDS: { key: keyof SiteContact; label: string; hint?: string; te
   { key: 'country', label: 'Country', max: 120 },
   { key: 'postalCode', label: 'Postal code', max: 20 },
   { key: 'gstin', label: 'GSTIN', hint: '15-character Indian GST identification number', max: 15 },
+  { key: 'isoCertification', label: 'Certificate', hint: 'e.g. An ISO 9001:2015 Certified', max: 200 },
   { key: 'businessHours', label: 'Business hours', hint: 'e.g. Mon–Fri, 9:00–18:00 IST', textarea: true, max: 500 },
 ];
 
@@ -71,7 +73,7 @@ interface FormState {
 
 const EMPTY_CONTACT: SiteContact = {
   companyName: '', email: '', phone: '', alternatePhone: '', whatsappNumber: '',
-  address: '', city: '', state: '', country: '', postalCode: '', gstin: '', businessHours: '',
+  address: '', city: '', state: '', country: '', postalCode: '', gstin: '', isoCertification: '', businessHours: '',
 };
 const EMPTY_SOCIAL: SocialLinks = {
   facebook: '', instagram: '', linkedin: '', youtube: '', twitter: '', telegram: '', whatsapp: '',
@@ -125,9 +127,11 @@ export function SiteSettingsWorkspace() {
   function validate(): boolean {
     const next: Record<string, string> = {};
     const c = form.contact;
-    if (c.email && !EMAIL_RE.test(c.email)) next['contact.email'] = 'Invalid email address.';
+    const email = c.email.trim();
+    if (email && !EMAIL_RE.test(email)) next['contact.email'] = 'Invalid email address.';
     for (const key of ['phone', 'alternatePhone', 'whatsappNumber'] as const) {
-      if (c[key] && !PHONE_RE.test(c[key])) next[`contact.${key}`] = 'Use digits, spaces, +, - or parentheses (7–20 chars).';
+      const phone = c[key].trim();
+      if (phone && !PHONE_RE.test(phone)) next[`contact.${key}`] = 'Use digits, spaces, +, - or parentheses (7–20 chars).';
     }
     if (c.gstin && !GSTIN_RE.test(c.gstin.trim().toUpperCase())) next['contact.gstin'] = 'Invalid GSTIN — expected 15 characters (e.g. 22AAAAA0000A1Z5).';
     for (const f of SOCIAL_FIELDS) {
@@ -141,8 +145,13 @@ export function SiteSettingsWorkspace() {
   function submit(e: FormEvent) {
     e.preventDefault();
     if (!validate() || update.isPending) return;
+    const contact = { ...form.contact } as SiteContact;
+    for (const key of Object.keys(contact) as Array<keyof SiteContact>) {
+      contact[key] = contact[key].trim();
+    }
+    contact.gstin = contact.gstin.toUpperCase();
     const input: UpdateSiteSettingsInput = {
-      contact: { ...form.contact, gstin: form.contact.gstin.trim().toUpperCase() },
+      contact,
       socialLinks: form.socialLinks,
     };
     update.mutate(input, {
@@ -166,6 +175,7 @@ export function SiteSettingsWorkspace() {
   const configuredSocial = SOCIAL_FIELDS.filter((f) => form.socialLinks[f.key].trim());
 
   return (
+    <div className="space-y-6">
     <form onSubmit={submit} className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]" noValidate>
       <div className="min-w-0 space-y-4">
         {dirty ? (
@@ -262,6 +272,7 @@ export function SiteSettingsWorkspace() {
               ['WhatsApp', form.contact.whatsappNumber || '—'],
               ['Location', [form.contact.city, form.contact.state, form.contact.country].filter(Boolean).join(', ') || '—'],
               ['GSTIN', form.contact.gstin || '—'],
+              ['Certificate', form.contact.isoCertification || '—'],
             ].map(([label, value]) => (
               <div key={label} className="flex justify-between gap-3">
                 <dt className="shrink-0 text-ink-subtle">{label}</dt>
@@ -284,6 +295,8 @@ export function SiteSettingsWorkspace() {
         ) : null}
       </aside>
     </form>
+    <AnnouncementsManager />
+    </div>
   );
 }
 
@@ -335,6 +348,7 @@ function PublicSettingsCard() {
                 ['WhatsApp', pub.contact.whatsappNumber],
                 ['Address', [pub.contact.address, pub.contact.city, pub.contact.state, pub.contact.country, pub.contact.postalCode].filter(Boolean).join(', ')],
                 ['GSTIN', pub.contact.gstin],
+                ['Certificate', pub.contact.isoCertification],
                 ['Business hours', pub.contact.businessHours],
               ].map(([label, value]) => (
                 <div key={label} className="flex gap-2">

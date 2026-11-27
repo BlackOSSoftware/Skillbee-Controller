@@ -1,11 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import { SendHorizonal } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { RefreshButton } from '@/components/ui/refresh-button';
 import { cn } from '@/lib/cn';
 import { queryKeys } from '@/lib/query-keys';
 import { EmailLogsPanel } from './logs-panel';
+import { SendEmailDialog } from './send-email-dialog';
 import { EmailTemplatesPanel } from './templates-panel';
 
 type Tab = 'templates' | 'logs';
@@ -17,6 +20,7 @@ const TABS: { key: Tab; label: string; description: string }[] = [
 
 export function EmailWorkspace() {
   const [tab, setTab] = useState<Tab>('templates');
+  const [sendOpen, setSendOpen] = useState(false);
   const active = TABS.find((t) => t.key === tab)!;
 
   return (
@@ -24,7 +28,15 @@ export function EmailWorkspace() {
       <PageHeader
         title="Email Management"
         description="Templates and delivery logs for transactional email."
-        actions={<RefreshButton queryKeys={[queryKeys.emailTemplates.all, queryKeys.emailLogs.all]} />}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" onClick={() => setSendOpen(true)}>
+              <SendHorizonal className="size-3.5" aria-hidden />
+              Send mail
+            </Button>
+            <RefreshButton queryKeys={[queryKeys.emailTemplates.all, queryKeys.emailLogs.all]} />
+          </div>
+        }
       />
 
       <div className="mb-5">
@@ -48,6 +60,7 @@ export function EmailWorkspace() {
       </div>
 
       {tab === 'templates' ? <EmailTemplatesPanel /> : <EmailLogsPanel />}
+      <SendEmailDialog open={sendOpen} onClose={() => setSendOpen(false)} />
     </>
   );
 }

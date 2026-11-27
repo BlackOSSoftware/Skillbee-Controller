@@ -21,7 +21,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <div
         className={cn(
           'transition-[padding] duration-300 ease-out',
-          collapsed ? 'lg:pl-16' : 'lg:pl-64'
+          collapsed ? 'lg:pl-16' : 'lg:pl-72'
         )}
       >
         <Topbar

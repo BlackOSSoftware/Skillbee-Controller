@@ -10,6 +10,14 @@ export const LIVE_APPLICATION_STATUSES = [
 ] as const;
 export type LiveApplicationStatus = (typeof LIVE_APPLICATION_STATUSES)[number];
 
+export const APPLICATION_TYPES = ['LIVE_SESSION', 'PRERECORDED'] as const;
+export type ApplicationType = (typeof APPLICATION_TYPES)[number];
+
+export const APPLICATION_TYPE_LABEL: Record<ApplicationType, string> = {
+  LIVE_SESSION: 'Live Session',
+  PRERECORDED: 'Prerecorded Course',
+};
+
 export interface LiveApplicationCourseRef {
   id: string;
   title: string;
@@ -35,6 +43,7 @@ export interface LiveApplicationReviewerRef {
 export interface LiveCourseApplication {
   id: string;
   applicationReference: string;
+  applicationType?: ApplicationType;
   student?: LiveApplicationStudentRef | string | null;
   name: string;
   email: string;
@@ -61,9 +70,12 @@ export interface LiveApplicationListParams {
   page?: number;
   limit?: number;
   status?: LiveApplicationStatus;
+  applicationType?: ApplicationType;
   liveCourse?: string;
   courseInterested?: string;
   search?: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface UpdateLiveApplicationStatusInput {

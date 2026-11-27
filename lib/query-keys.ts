@@ -128,6 +128,11 @@ export const queryKeys = {
     admin: () => [...queryKeys.siteSettings.all, 'admin'] as const,
     public: () => [...queryKeys.siteSettings.all, 'public'] as const,
   },
+  announcements: {
+    all: ['announcements'] as const,
+    lists: () => [...queryKeys.announcements.all, 'list'] as const,
+    list: (params: { page?: number; limit?: number; search?: string }) => [...queryKeys.announcements.lists(), params] as const,
+  },
   courses: {
     all: ['courses'] as const,
     lists: () => [...queryKeys.courses.all, 'list'] as const,

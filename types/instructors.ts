@@ -4,6 +4,8 @@ import type { AuthUser, UserStatus } from './auth';
 /** GET /admin/instructors items: User.toSafeObject() with `role` reduced to { id, name, slug }. */
 export type Instructor = Omit<AuthUser, 'role'> & {
   phoneVerified?: boolean;
+  /** Instructor permission: students can message this instructor when true. */
+  chatEnabled?: boolean;
   role: { id: string; name: string; slug: string } | null;
 };
 

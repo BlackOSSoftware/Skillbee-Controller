@@ -7,7 +7,7 @@ import { findModuleBySlug, MODULES } from '@/lib/navigation';
 export const instant = false;
 
 /** Modules with dedicated route folders are excluded so they are not generated twice. */
-const DEDICATED_ROUTES = new Set(['dashboard', 'users', 'roles', 'profile', 'instructors', 'instructor-applications', 'referrals', 'courses', 'categories', 'enrollments', 'assignments', 'quizzes', 'questions', 'newsletter', 'faqs', 'blogs', 'seo', 'notifications', 'email', 'site-settings', 'reports', 'audit-logs']);
+const DEDICATED_ROUTES = new Set(['dashboard', 'users', 'roles', 'profile', 'instructors', 'instructor-applications', 'referrals', 'courses', 'categories', 'enrollments', 'assignments', 'quizzes', 'questions', 'newsletter', 'faqs', 'blogs', 'seo', 'notifications', 'email', 'site-settings', 'reports', 'audit-logs', 'chat']);
 
 export function generateStaticParams() {
   return MODULES.filter((m) => !DEDICATED_ROUTES.has(m.slug)).map((m) => ({ module: m.slug }));

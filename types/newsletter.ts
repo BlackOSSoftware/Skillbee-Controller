@@ -11,6 +11,8 @@ export interface NewsletterSubscriber {
   subscribedAt: string | null;
   unsubscribedAt: string | null;
   source: string;
+  title: string | null;
+  message: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -58,4 +60,26 @@ export interface CreateCampaignInput {
   subject: string;
   htmlBody: string;
   textBody: string;
+}
+
+// ---- Targeted broadcast (POST /admin/newsletter/send) ----
+
+export type BroadcastAudience = 'users' | 'course' | 'all';
+
+export interface SendBroadcastInput {
+  title: string;
+  /** Plain-text body — required unless htmlBody is provided. */
+  message?: string;
+  /** Sanitized rich HTML body — optional alternative to message. */
+  htmlBody?: string;
+  audience: BroadcastAudience;
+  userIds?: string[];
+  courseId?: string;
+}
+
+export interface SendBroadcastResponse {
+  batchId: string;
+  total: number;
+  queued: number;
+  failed: number;
 }

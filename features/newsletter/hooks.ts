@@ -10,6 +10,7 @@ import type {
   CreateCampaignInput,
   NewsletterCampaign,
   NewsletterSubscriber,
+  SendBroadcastInput,
   SubscriberListParams,
   SubscriberStatus,
 } from '@/types/newsletter';
@@ -128,5 +129,11 @@ export function useCreateCampaign() {
       queryClient.setQueryData(queryKeys.newsletter.campaigns.detail(created.id), created);
       queryClient.invalidateQueries({ queryKey: queryKeys.newsletter.campaigns.lists() });
     },
+  });
+}
+
+export function useSendBroadcast() {
+  return useMutation({
+    mutationFn: (input: SendBroadcastInput) => newsletterService.sendBroadcast(input),
   });
 }

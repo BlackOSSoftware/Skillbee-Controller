@@ -142,6 +142,8 @@ export interface Course {
   durationUnit: DurationUnit;
   status: CourseStatus;
   isFeatured: boolean;
+  /** When false, enrolled students cannot send messages in this course's chats. */
+  chatEnabled: boolean;
   sortOrder: number;
   learningObjectives: LearningObjective[];
   requirements: string[];
@@ -202,6 +204,7 @@ export interface CourseInput {
   durationValue?: number;
   durationUnit?: DurationUnit;
   isFeatured?: boolean;
+  chatEnabled?: boolean;
   sortOrder?: number;
   learningObjectives?: LearningObjective[];
   requirements?: string[];

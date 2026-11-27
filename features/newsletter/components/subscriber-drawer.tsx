@@ -76,6 +76,12 @@ export function SubscriberDrawer({ seed, onClose }: { seed: NewsletterSubscriber
                   <SubscriberStatusBadge status={status} />
                 </Meta>
                 <Meta label="Source">{subscriber.source || 'website'}</Meta>
+                {subscriber.title ? <Meta label="Title">{subscriber.title}</Meta> : null}
+                {subscriber.message ? (
+                  <Meta label="Message">
+                    <span className="whitespace-pre-wrap">{subscriber.message}</span>
+                  </Meta>
+                ) : null}
                 <Meta label="Subscribed at">
                   {subscriber.subscribedAt ? formatDateTime(subscriber.subscribedAt) : 'Not yet verified'}
                 </Meta>
