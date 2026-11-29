@@ -51,6 +51,20 @@ export function useUpdateLiveApplicationRemarks() {
   });
 }
 
+export function useSetApplicationFollowUp() {
+  const invalidate = useInvalidateLiveApplications();
+  return useMutation({
+    mutationFn: ({
+      id,
+      input,
+    }: {
+      id: string;
+      input: { followUpAt: string | null; note?: string };
+    }) => liveApplicationsService.setFollowUp(id, input),
+    onSuccess: invalidate,
+  });
+}
+
 export function useConvertLiveApplication() {
   const invalidate = useInvalidateLiveApplications();
   return useMutation({

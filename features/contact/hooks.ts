@@ -101,3 +101,12 @@ export function useAddEnquiryNote() {
     onSuccess: () => invalidate(),
   });
 }
+
+export function useSetEnquiryFollowUp() {
+  const invalidate = useInvalidateEnquiries();
+  return useMutation({
+    mutationFn: ({ id, followUpAt, note }: { id: string; followUpAt: string | null; note?: string }) =>
+      contactEnquiriesService.setFollowUp(id, followUpAt, note),
+    onSuccess: () => invalidate(),
+  });
+}

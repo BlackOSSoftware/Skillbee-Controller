@@ -1,11 +1,11 @@
 'use client';
 
-import { CheckCircle2, CircleDot, Lock, Mail, MessageSquareText, Phone, Send } from 'lucide-react';
-import { useMemo, useState, type ReactNode } from 'react';
+import { CalendarClock, CheckCircle2, CircleDot, Lock, Mail, MessageSquareText, Phone, Send } from 'lucide-react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
-import { Field, Textarea } from '@/components/ui/input';
+import { Field, Input, Textarea } from '@/components/ui/input';
 import { ErrorState, Skeleton } from '@/components/ui/states';
 import { useAuth } from '@/hooks/use-auth';
 import { cn } from '@/lib/cn';
@@ -16,7 +16,7 @@ import { formatDateTime } from '@/features/assignments/display';
 import { useUserNames } from '@/features/shared/lookups';
 import type { ContactEnquiry, SupportStatus } from '@/types/contact';
 import { senderRoleLabel, SupportStatusBadge, supportStatusLabel } from '../display';
-import { useAddEnquiryNote, useEnquiry, useReplyEnquiry } from '../hooks';
+import { useAddEnquiryNote, useEnquiry, useReplyEnquiry, useSetEnquiryFollowUp } from '../hooks';
 import { EnquiryStatusDialog } from './enquiry-actions';
 
 const REPLY_MAX = 5000;
@@ -92,6 +92,113 @@ function Composer({
         </Button>
       </div>
     </div>
+  );
+}
+
+function toLocalInputValue(value: string | null | undefined): string {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function FollowUpSection({ enquiry }: { enquiry: ContactEnquiry }) {
+  const toast = useToast();
+  const setFollowUp = useSetEnquiryFollowUp();
+  const [when, setWhen] = useState(() => toLocalInputValue(enquiry.followUpAt));
+  const [note, setNote] = useState(enquiry.followUpNote || '');
+
+  // Re-sync when the server value changes (e.g. after save or another admin edits).
+  useEffect(() => {
+    setWhen(toLocalInputValue(enquiry.followUpAt));
+    setNote(enquiry.followUpNote || '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enquiry.id, enquiry.followUpAt, enquiry.followUpNotifiedAt]);
+
+  const scheduled = Boolean(enquiry.followUpAt);
+  const notified = Boolean(enquiry.followUpNotifiedAt);
+
+  function save() {
+    if (!when) {
+      toast.error('Pick a date and time', 'Choose when the follow-up reminder should fire.');
+      return;
+    }
+    const iso = new Date(when).toISOString();
+    setFollowUp.mutate(
+      { id: enquiry.id, followUpAt: iso, note: note.trim() || undefined },
+      {
+        onSuccess: () => toast.success('Follow-up scheduled', 'Super admins will be notified when it is due.'),
+        onError: (e) => toast.error('Could not schedule follow-up', normalizeApiError(e).message),
+      }
+    );
+  }
+
+  function clear() {
+    setFollowUp.mutate(
+      { id: enquiry.id, followUpAt: null },
+      {
+        onSuccess: () => {
+          setWhen('');
+          setNote('');
+          toast.success('Follow-up cleared');
+        },
+        onError: (e) => toast.error('Could not clear follow-up', normalizeApiError(e).message),
+      }
+    );
+  }
+
+  return (
+    <section aria-label="Follow-up reminder">
+      <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
+        <CalendarClock className="size-3.5" aria-hidden />
+        Follow-up reminder
+      </h3>
+      <div className="space-y-3 rounded-lg border border-line p-3.5">
+        <p className="text-sm text-ink-muted">
+          {scheduled ? (
+            notified ? (
+              <>
+                Follow-up was due <span className="font-medium text-ink">{formatDateTime(enquiry.followUpAt as string)}</span> —
+                notification sent.
+              </>
+            ) : (
+              <>
+                Follow-up scheduled for <span className="font-medium text-ink">{formatDateTime(enquiry.followUpAt as string)}</span>.
+                Super admins get an in-app notification when it is due.
+              </>
+            )
+          ) : (
+            'No follow-up scheduled. Pick a date and time to remind the team later.'
+          )}
+        </p>
+        {enquiry.followUpNote ? <p className="rounded-md bg-surface-2/60 px-3 py-2 text-xs text-ink-muted">Note: {enquiry.followUpNote}</p> : null}
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <Field id="enquiry-follow-up-at" label="Follow-up at">
+            <Input id="enquiry-follow-up-at" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
+          </Field>
+          <Field id="enquiry-follow-up-note" label="Note (optional)">
+            <Input
+              id="enquiry-follow-up-note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="e.g. Call visitor back about pricing"
+              maxLength={1000}
+            />
+          </Field>
+        </div>
+        <div className="flex justify-end gap-2">
+          {scheduled ? (
+            <Button size="sm" variant="secondary" onClick={clear} loading={setFollowUp.isPending} disabled={setFollowUp.isPending}>
+              Clear follow-up
+            </Button>
+          ) : null}
+          <Button size="sm" onClick={save} loading={setFollowUp.isPending} disabled={setFollowUp.isPending || !when}>
+            {scheduled ? 'Reschedule' : 'Schedule follow-up'}
+          </Button>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -305,6 +412,8 @@ export function EnquiryDrawer({ seed, onClose }: { seed: ContactEnquiry; onClose
                 />
               </div>
             </section>
+
+            <FollowUpSection enquiry={enquiry} />
 
             <section>
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-subtle">Details</h3>

@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, CircleDot, Eye, Inbox, Lock, Mail, Search, X } from 'lucide-react';
+import { CalendarClock, CheckCircle2, CircleDot, Eye, Inbox, Lock, Mail, Search, X } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -34,7 +34,56 @@ const STAT_CARD: Record<EnquiryStatKey, { label: string; hint: string; icon: typ
 const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest first' },
   { value: 'last_activity', label: 'Recent activity' },
+  { value: 'followup', label: 'Follow-up first' },
 ] as const;
+
+type EnquirySort = (typeof SORT_OPTIONS)[number]['value'];
+
+const FOLLOW_UP_OPTIONS = [
+  { value: '', label: 'Any follow-up' },
+  { value: 'due', label: 'Follow-up due' },
+  { value: 'scheduled', label: 'Follow-up scheduled' },
+  { value: 'none', label: 'No follow-up' },
+] as const;
+
+type FollowUpFilter = '' | 'due' | 'scheduled' | 'none';
+
+/** due = time passed & not yet notified; scheduled = future; notified = already sent. */
+function followUpBadgeState(e: ContactEnquiry): 'due' | 'scheduled' | 'notified' | 'none' {
+  if (!e.followUpAt) return 'none';
+  if (e.followUpNotifiedAt) return 'notified';
+  return new Date(e.followUpAt).getTime() <= Date.now() ? 'due' : 'scheduled';
+}
+
+function FollowUpBadge({ enquiry }: { enquiry: ContactEnquiry }) {
+  const state = followUpBadgeState(enquiry);
+  if (state === 'none') return null;
+  if (state === 'due') {
+    return (
+      <span title={enquiry.followUpNote || undefined}>
+        <Badge tone="danger">
+          <CalendarClock className="mr-1 size-3" aria-hidden />
+          Follow-up due
+        </Badge>
+      </span>
+    );
+  }
+  if (state === 'scheduled') {
+    return (
+      <span title={enquiry.followUpNote || undefined}>
+        <Badge tone="warning">
+          <CalendarClock className="mr-1 size-3" aria-hidden />
+          Follow-up {formatDate(enquiry.followUpAt as string)}
+        </Badge>
+      </span>
+    );
+  }
+  return (
+    <span title="Follow-up notification already sent">
+      <Badge tone="neutral">Follow-up sent</Badge>
+    </span>
+  );
+}
 
 type EnquiryView = 'all' | 'live' | 'prerecorded' | 'enquiries';
 
@@ -57,9 +106,10 @@ export function EnquiriesManagement() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<SupportStatus | ''>('');
   const [category, setCategory] = useState<EnquiryCategory | ''>('');
+  const [followUp, setFollowUp] = useState<FollowUpFilter>('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
-  const [sort, setSort] = useState<'newest' | 'last_activity'>('newest');
+  const [sort, setSort] = useState<EnquirySort>('newest');
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [viewing, setViewing] = useState<ContactEnquiry | null>(null);
@@ -72,13 +122,14 @@ export function EnquiriesManagement() {
     search: debounced || undefined,
     status: status || undefined,
     category: category || undefined,
+    followUp: followUp || undefined,
     startDate: startDate || undefined,
     endDate: endDate || undefined,
     sort: sort === 'newest' ? undefined : sort,
   };
   const list = useEnquiryList(params);
   const rows = list.data?.data ?? [];
-  const filtered = Boolean(debounced || status || category || startDate || endDate);
+  const filtered = Boolean(debounced || status || category || followUp || startDate || endDate);
 
   const resetPage =
     <T,>(setter: (v: T) => void) =>
@@ -107,6 +158,7 @@ export function EnquiriesManagement() {
     setSearch('');
     setStatus('');
     setCategory('');
+    setFollowUp('');
     setStartDate('');
     setEndDate('');
     setSort('newest');
@@ -115,6 +167,7 @@ export function EnquiriesManagement() {
 
   const menu = (e: ContactEnquiry): MenuItem[] => [
     { key: 'view', label: 'View enquiry', icon: <Eye className="size-4" />, onSelect: () => setViewing(e) },
+    { key: 'follow-up', label: 'Schedule follow-up…', icon: <CalendarClock className="size-4" />, onSelect: () => setViewing(e) },
     ...(['reviewed', 'resolved', 'closed', 'open'] as SupportStatus[])
       .filter((s) => s !== e.status)
       .map((s) => ({
@@ -188,16 +241,22 @@ export function EnquiriesManagement() {
                   </option>
                 ))}
               </Select>
+              <Select value={followUp} onChange={(e) => resetPage(setFollowUp)(e.target.value as FollowUpFilter)} aria-label="Filter by follow-up">
+                {FOLLOW_UP_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </Select>
               <Input type="date" value={startDate} onChange={(e) => resetPage(setStartDate)(e.target.value)} aria-label="From date" title="From date" />
               <Input type="date" value={endDate} onChange={(e) => resetPage(setEndDate)(e.target.value)} aria-label="To date" title="To date" />
-              <Select value={sort} onChange={(e) => resetPage(setSort)(e.target.value as 'newest' | 'last_activity')} aria-label="Sort enquiries" className="col-span-2 md:col-span-1">
+              <Select value={sort} onChange={(e) => resetPage(setSort)(e.target.value as EnquirySort)} aria-label="Sort enquiries" className="col-span-2 md:col-span-1">
                 {SORT_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
                   </option>
                 ))}
               </Select>
-              <div className="hidden xl:block" />
             </div>
             {filtered || sort !== 'newest' ? (
               <span className="hidden shrink-0 xl:block">
@@ -278,6 +337,11 @@ export function EnquiriesManagement() {
                           <td className="w-px whitespace-nowrap px-3 py-3.5">
                             <p className="font-medium text-ink">{e.name}</p>
                             <p className="text-xs text-ink-muted">{e.email}</p>
+                            {e.duplicateCount ? (
+                              <span className="mt-1 inline-block" title="Same visitor submitted multiple enquiries in this category">
+                                <Badge tone="warning">Repeat ×{e.duplicateCount + 1}</Badge>
+                              </span>
+                            ) : null}
                           </td>
                           <td className="w-full min-w-56 max-w-0 px-3 py-3.5">
                             <button type="button" onClick={() => setViewing(e)} className="block w-full text-left">
@@ -289,7 +353,10 @@ export function EnquiriesManagement() {
                             <Badge tone="neutral">{ENQUIRY_CATEGORY_LABEL[e.category] ?? e.category}</Badge>
                           </td>
                           <td className="w-px px-3 py-3.5">
-                            <SupportStatusBadge status={e.status} />
+                            <div className="flex flex-col items-start gap-1">
+                              <SupportStatusBadge status={e.status} />
+                              <FollowUpBadge enquiry={e} />
+                            </div>
                           </td>
                           <td className="hidden w-px whitespace-nowrap px-3 py-3.5 text-xs text-ink-muted lg:table-cell" title={formatDate(e.createdAt)}>
                             {formatDate(e.createdAt)}
@@ -322,6 +389,12 @@ export function EnquiriesManagement() {
                         <span className="flex items-center justify-between gap-2">
                           <span className="truncate font-mono text-xs font-medium text-primary">{e.referenceNumber}</span>
                           <SupportStatusBadge status={e.status} />
+                        </span>
+                        <span className="flex flex-wrap items-center gap-1.5">
+                          <FollowUpBadge enquiry={e} />
+                          {e.duplicateCount ? (
+                            <Badge tone="warning">Repeat ×{e.duplicateCount + 1}</Badge>
+                          ) : null}
                         </span>
                         <span className="block truncate text-sm font-medium text-ink">{e.subject}</span>
                         <span className="block truncate text-xs text-ink-muted">

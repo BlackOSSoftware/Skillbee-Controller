@@ -1,7 +1,7 @@
 'use client';
 
-import { Download, Eye, Search, UserPlus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { CalendarClock, Download, Eye, Search, UserPlus } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -11,7 +11,9 @@ import { Pagination } from '@/components/ui/pagination';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { formatDate, titleCase } from '@/lib/format';
+import { normalizeApiError } from '@/lib/api-error';
 import { useToast } from '@/providers/toast-provider';
+import { formatDateTime } from '@/features/assignments/display';
 import { useCoursesList } from '@/features/courses/hooks';
 import { liveApplicationsService } from '@/services/live-applications.service';
 import {
@@ -25,6 +27,7 @@ import {
   useConvertLiveApplication,
   useLiveApplicationDetail,
   useLiveApplicationList,
+  useSetApplicationFollowUp,
   useUpdateLiveApplicationRemarks,
   useUpdateLiveApplicationStatus,
 } from '@/features/live-applications/hooks';
@@ -62,6 +65,147 @@ function typeOf(app: LiveCourseApplication): ApplicationType {
   return app.applicationType === 'PRERECORDED' ? 'PRERECORDED' : 'LIVE_SESSION';
 }
 
+function toLocalInputValue(value: string | null | undefined): string {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function followUpBadgeState(app: LiveCourseApplication): 'none' | 'due' | 'scheduled' | 'notified' {
+  if (!app.followUpAt) return 'none';
+  if (app.followUpNotifiedAt) return 'notified';
+  return new Date(app.followUpAt).getTime() <= Date.now() ? 'due' : 'scheduled';
+}
+
+function ApplicationFollowUpBadge({ app }: { app: LiveCourseApplication }) {
+  const state = followUpBadgeState(app);
+  if (state === 'none') return null;
+  if (state === 'due') {
+    return (
+      <span title={app.followUpNote || undefined}>
+        <Badge tone="danger">
+          <CalendarClock className="mr-1 size-3" aria-hidden />
+          Follow-up due
+        </Badge>
+      </span>
+    );
+  }
+  if (state === 'scheduled') {
+    return (
+      <span title={app.followUpNote || undefined}>
+        <Badge tone="warning">
+          <CalendarClock className="mr-1 size-3" aria-hidden />
+          Follow-up {formatDate(app.followUpAt as string)}
+        </Badge>
+      </span>
+    );
+  }
+  return (
+    <span title="Follow-up notification already sent">
+      <Badge tone="neutral">Follow-up sent</Badge>
+    </span>
+  );
+}
+
+function ApplicationFollowUpSection({ app }: { app: LiveCourseApplication }) {
+  const toast = useToast();
+  const setFollowUp = useSetApplicationFollowUp();
+  const [when, setWhen] = useState(() => toLocalInputValue(app.followUpAt));
+  const [note, setNote] = useState(app.followUpNote || '');
+
+  useEffect(() => {
+    setWhen(toLocalInputValue(app.followUpAt));
+    setNote(app.followUpNote || '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [app.id, app.followUpAt, app.followUpNotifiedAt]);
+
+  const scheduled = Boolean(app.followUpAt);
+  const notified = Boolean(app.followUpNotifiedAt);
+
+  function save() {
+    if (!when) {
+      toast.error('Pick a date and time', 'Choose when the follow-up reminder should fire.');
+      return;
+    }
+    setFollowUp.mutate(
+      { id: app.id, input: { followUpAt: new Date(when).toISOString(), note: note.trim() || undefined } },
+      {
+        onSuccess: () => toast.success('Follow-up scheduled', 'Admins will be notified when it is due.'),
+        onError: (e) => toast.error('Could not schedule follow-up', normalizeApiError(e).message),
+      }
+    );
+  }
+
+  function clear() {
+    setFollowUp.mutate(
+      { id: app.id, input: { followUpAt: null } },
+      {
+        onSuccess: () => {
+          setWhen('');
+          setNote('');
+          toast.success('Follow-up cleared');
+        },
+        onError: (e) => toast.error('Could not clear follow-up', normalizeApiError(e).message),
+      }
+    );
+  }
+
+  return (
+    <section aria-label="Follow-up reminder" className="rounded-lg border border-line p-3.5">
+      <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
+        <CalendarClock className="size-3.5" aria-hidden />
+        Follow-up reminder
+      </h3>
+      <div className="space-y-3">
+        <p className="text-sm text-ink-muted">
+          {scheduled ? (
+            notified ? (
+              <>
+                Follow-up was due <span className="font-medium text-ink">{formatDateTime(app.followUpAt as string)}</span> —
+                notification sent.
+              </>
+            ) : (
+              <>
+                Follow-up scheduled for <span className="font-medium text-ink">{formatDateTime(app.followUpAt as string)}</span>.
+                Admins get an in-app notification when it is due.
+              </>
+            )
+          ) : (
+            'No follow-up scheduled. Pick a date and time to remind the team later.'
+          )}
+        </p>
+        {app.followUpNote ? <p className="rounded-md bg-surface-2/60 px-3 py-2 text-xs text-ink-muted">Note: {app.followUpNote}</p> : null}
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Field id="app-follow-up-at" label="Follow-up at">
+            <Input id="app-follow-up-at" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
+          </Field>
+          <Field id="app-follow-up-note" label="Note (optional)">
+            <Input
+              id="app-follow-up-note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="e.g. Call applicant about batch timing"
+              maxLength={1000}
+            />
+          </Field>
+        </div>
+        <div className="flex justify-end gap-2">
+          {scheduled ? (
+            <Button size="sm" variant="secondary" onClick={clear} loading={setFollowUp.isPending} disabled={setFollowUp.isPending}>
+              Clear follow-up
+            </Button>
+          ) : null}
+          <Button size="sm" onClick={save} loading={setFollowUp.isPending} disabled={setFollowUp.isPending || !when}>
+            {scheduled ? 'Reschedule' : 'Schedule follow-up'}
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Courses eligible for the active application-type tab. */
 function useCourseOptions(applicationType?: ApplicationType) {
   const courses = useCoursesList({ page: 1, limit: 100 });
@@ -85,6 +229,8 @@ export function CourseApplications({ applicationType }: { applicationType?: Appl
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [exporting, setExporting] = useState(false);
+  const [followUp, setFollowUp] = useState<'' | 'due' | 'scheduled' | 'none'>('');
+  const [sort, setSort] = useState<'newest' | 'followup'>('newest');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const debouncedSearch = useDebouncedValue(search.trim(), 400);
 
@@ -99,6 +245,8 @@ export function CourseApplications({ applicationType }: { applicationType?: Appl
     liveCourse: courseId || undefined,
     startDate: startDate || undefined,
     endDate: endDate || undefined,
+    followUp: followUp || undefined,
+    sort: sort === 'newest' ? undefined : sort,
   };
   const list = useLiveApplicationList(params);
   const detail = useLiveApplicationDetail(selectedId);
@@ -108,7 +256,7 @@ export function CourseApplications({ applicationType }: { applicationType?: Appl
 
   const rows = list.data?.data ?? [];
   const filtersActive = Boolean(
-    debouncedSearch || status || courseId || startDate || endDate || applicationType
+    debouncedSearch || status || courseId || startDate || endDate || applicationType || followUp || sort !== 'newest'
   );
 
   function resetFilters() {
@@ -117,6 +265,8 @@ export function CourseApplications({ applicationType }: { applicationType?: Appl
     setCourseId('');
     setStartDate('');
     setEndDate('');
+    setFollowUp('');
+    setSort('newest');
     setPage(1);
   }
 
@@ -231,6 +381,32 @@ export function CourseApplications({ applicationType }: { applicationType?: Appl
               title="To date"
               className="lg:w-40"
             />
+            <Select
+              value={followUp}
+              onChange={(e) => {
+                setFollowUp(e.target.value as '' | 'due' | 'scheduled' | 'none');
+                setPage(1);
+              }}
+              className="lg:w-44"
+              aria-label="Filter by follow-up"
+            >
+              <option value="">Any follow-up</option>
+              <option value="due">Follow-up due</option>
+              <option value="scheduled">Follow-up scheduled</option>
+              <option value="none">No follow-up</option>
+            </Select>
+            <Select
+              value={sort}
+              onChange={(e) => {
+                setSort(e.target.value as 'newest' | 'followup');
+                setPage(1);
+              }}
+              className="lg:w-44"
+              aria-label="Sort applications"
+            >
+              <option value="newest">Newest first</option>
+              <option value="followup">Follow-up first</option>
+            </Select>
             {filtersActive ? (
               <Button variant="ghost" onClick={resetFilters}>
                 Clear
@@ -304,7 +480,10 @@ export function CourseApplications({ applicationType }: { applicationType?: Appl
                         <span className="block text-xs text-ink-subtle">{a.currentCity}</span>
                       </td>
                       <td className="px-3 py-3">
-                        <Badge tone={STATUS_TONES[a.status]}>{statusLabel(a.status)}</Badge>
+                        <div className="flex flex-col items-start gap-1">
+                          <Badge tone={STATUS_TONES[a.status]}>{statusLabel(a.status)}</Badge>
+                          <ApplicationFollowUpBadge app={a} />
+                        </div>
                       </td>
                       <td className="hidden px-3 py-3 text-xs text-ink-muted lg:table-cell">
                         {a.createdAt ? formatDate(a.createdAt) : '—'}
@@ -338,6 +517,7 @@ export function CourseApplications({ applicationType }: { applicationType?: Appl
         open={Boolean(selectedId)}
         onClose={() => setSelectedId(null)}
         busy={busy}
+        placement="right"
         size="lg"
         title={app ? `Application ${app.applicationReference}` : 'Application'}
         description={app ? `${app.name} · ${courseTitle(app)}` : undefined}
@@ -471,6 +651,8 @@ export function CourseApplications({ applicationType }: { applicationType?: Appl
                 />
               </Field>
             </div>
+
+            <ApplicationFollowUpSection app={app} />
 
             {app.convertedEnrollment ? (
               <p className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-xs text-ink-muted">

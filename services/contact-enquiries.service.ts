@@ -53,6 +53,15 @@ export const contactEnquiriesService = {
     return res.data.data;
   },
 
+  /** PATCH /admin/contact-enquiries/:id/follow-up — schedule/clear follow-up reminder. */
+  async setFollowUp(id: string, followUpAt: string | null, note?: string): Promise<ContactEnquiry> {
+    const res = await apiClient.patch<ApiEnvelope<ContactEnquiry>>(`/admin/contact-enquiries/${id}/follow-up`, {
+      followUpAt,
+      ...(note !== undefined ? { note } : {}),
+    });
+    return res.data.data;
+  },
+
   /** GET /admin/contact-enquiries/:id/history */
   async history(id: string): Promise<TicketHistoryResponse> {
     const res = await apiClient.get<ApiEnvelope<TicketHistoryResponse>>(`/admin/contact-enquiries/${id}/history`);

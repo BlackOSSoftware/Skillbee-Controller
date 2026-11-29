@@ -128,6 +128,17 @@ export const queryKeys = {
     admin: () => [...queryKeys.siteSettings.all, 'admin'] as const,
     public: () => [...queryKeys.siteSettings.all, 'public'] as const,
   },
+  companyStatistics: {
+    all: ['company-statistics'] as const,
+    admin: () => [...queryKeys.companyStatistics.all, 'admin'] as const,
+  },
+  googleReviews: {
+    all: ['google-reviews'] as const,
+    status: () => [...queryKeys.googleReviews.all, 'status'] as const,
+    settings: () => [...queryKeys.googleReviews.all, 'settings'] as const,
+    lists: () => [...queryKeys.googleReviews.all, 'list'] as const,
+    list: (params: Record<string, unknown>) => [...queryKeys.googleReviews.lists(), params] as const,
+  },
   announcements: {
     all: ['announcements'] as const,
     lists: () => [...queryKeys.announcements.all, 'list'] as const,

@@ -59,6 +59,10 @@ export interface LiveCourseApplication {
   reviewedBy?: LiveApplicationReviewerRef | string | null;
   reviewedAt?: string | null;
   convertedEnrollment?: string | null;
+  followUpAt?: string | null;
+  followUpNote?: string;
+  followUpBy?: string | null;
+  followUpNotifiedAt?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -76,6 +80,8 @@ export interface LiveApplicationListParams {
   search?: string;
   startDate?: string;
   endDate?: string;
+  followUp?: 'due' | 'scheduled' | 'none';
+  sort?: 'newest' | 'followup';
 }
 
 export interface UpdateLiveApplicationStatusInput {

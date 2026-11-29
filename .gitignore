@@ -45,3 +45,7 @@ scripts/.assignment-demo-state.json
 scripts/.certificate-demo-state.json
 scripts/.commerce-demo-state.json
 scripts/.reviews-demo-state.json
+
+# local env files
+.env*.local
+.env

@@ -67,6 +67,12 @@ export interface ContactEnquiry {
   resolvedAt: string | null;
   closedAt: string | null;
   lastActivityAt: string;
+  followUpAt: string | null;
+  followUpNote: string;
+  followUpBy: string | null;
+  followUpNotifiedAt: string | null;
+  /** Count of OTHER live enquiries from same email + same category (admin list only). */
+  duplicateCount?: number;
   createdAt: string;
   updatedAt: string;
   /** Admin-only fields. */
@@ -80,9 +86,10 @@ export interface EnquiryListParams {
   search?: string;
   status?: SupportStatus;
   category?: EnquiryCategory;
+  followUp?: 'due' | 'scheduled' | 'none';
   startDate?: string;
   endDate?: string;
-  sort?: 'newest' | 'last_activity';
+  sort?: 'newest' | 'last_activity' | 'followup';
 }
 
 export interface EnquiryListResponse {

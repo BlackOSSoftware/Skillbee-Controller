@@ -61,6 +61,18 @@ export const liveApplicationsService = {
     return res.data.data.application;
   },
 
+  /** PATCH /admin/live-course-applications/:id/follow-up */
+  async setFollowUp(
+    id: string,
+    input: { followUpAt: string | null; note?: string }
+  ): Promise<LiveCourseApplication> {
+    const res = await apiClient.patch<ApiEnvelope<{ application: LiveCourseApplication }>>(
+      `/admin/live-course-applications/${id}/follow-up`,
+      input
+    );
+    return res.data.data.application;
+  },
+
   /** POST /admin/live-course-applications/:id/convert — creates pending enrollment. */
   async convert(id: string): Promise<ConvertLiveApplicationResult> {
     const res = await apiClient.post<ApiEnvelope<ConvertLiveApplicationResult>>(
