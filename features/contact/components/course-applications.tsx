@@ -473,7 +473,6 @@ export function CourseApplications({ applicationType }: { applicationType?: Appl
                       </td>
                       <td className="px-3 py-3">
                         <span className="block max-w-56 truncate text-ink">{courseTitle(a)}</span>
-                        <span className="block text-xs text-ink-subtle">{a.courseInterested}</span>
                       </td>
                       <td className="hidden px-3 py-3 md:table-cell">
                         <span className="block text-xs text-ink">{a.currentCompany || '—'}</span>
@@ -580,9 +579,6 @@ export function CourseApplications({ applicationType }: { applicationType?: Appl
               </Field>
               <Field id="ca-city" label="Current city">
                 <Input id="ca-city" value={app.currentCity} readOnly />
-              </Field>
-              <Field id="ca-course" label="Course interested">
-                <Input id="ca-course" value={app.courseInterested} readOnly />
               </Field>
               <Field id="ca-livecourse" label="Course">
                 <Input id="ca-livecourse" value={courseTitle(app)} readOnly />

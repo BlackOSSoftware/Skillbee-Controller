@@ -11,7 +11,9 @@ import type {
   RedirectListParams,
   SeoRedirect,
   SeoSettings,
+  ServiceSeoData,
   UpdateCourseSeoInput,
+  UpdateServiceSeoInput,
   UpdatePageSeoInput,
   UpdateRedirectInput,
   UpdateSeoSettingsInput,
@@ -78,6 +80,29 @@ export function useUpdateCourseSeo(id: string) {
       // Slug changes affect course caches — invalidate course detail too.
       queryClient.invalidateQueries({ queryKey: queryKeys.courses.detail(id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.courses.lists() });
+    },
+  });
+}
+
+// ---- Service SEO ----
+
+export function useServiceSeo(id: string | null) {
+  return useQuery({
+    queryKey: queryKeys.seo.services.detail(id ?? ''),
+    queryFn: () => seoService.getServiceSeo(id as string),
+    enabled: Boolean(id),
+    staleTime: 0,
+  });
+}
+
+export function useUpdateServiceSeo(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpdateServiceSeoInput) => seoService.updateServiceSeo(id, input),
+    onSuccess: (data: ServiceSeoData) => {
+      queryClient.setQueryData(queryKeys.seo.services.detail(id), data);
+      queryClient.invalidateQueries({ queryKey: queryKeys.services.detail(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.services.lists() });
     },
   });
 }

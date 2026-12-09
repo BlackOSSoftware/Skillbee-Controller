@@ -1,4 +1,13 @@
 /** `SiteSettings.toAdminObject()` — GET/PATCH /admin/site-settings. */
+export interface OfficeAddress {
+  name: string;
+  address: string;
+  city: string;
+  state: string;
+  country: string;
+  postalCode: string;
+}
+
 export interface SiteContact {
   companyName: string;
   email: string;
@@ -13,6 +22,7 @@ export interface SiteContact {
   gstin: string;
   isoCertification: string;
   businessHours: string;
+  secondOffice?: Partial<OfficeAddress>;
 }
 
 export interface SocialLinks {

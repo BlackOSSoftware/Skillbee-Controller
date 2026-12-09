@@ -4,8 +4,8 @@ import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } f
 import { queryKeys } from '@/lib/query-keys';
 import { mediaService } from '@/services/media.service';
 import type {
-  CourseImageCategory,
   CourseVideoListParams,
+  ImageUploadCategory,
   MediaAsset,
   MediaListParams,
   UpdateMediaInput,
@@ -43,7 +43,7 @@ export const mediaPolicy = {
   },
 };
 
-export function useMediaImages(params: { page: number; limit: number; search?: string; category?: CourseImageCategory }, enabled = true) {
+export function useMediaImages(params: { page: number; limit: number; search?: string; category?: ImageUploadCategory }, enabled = true) {
   return useQuery({
     queryKey: queryKeys.media.images(params),
     queryFn: () => mediaService.listImages(params),
@@ -62,7 +62,7 @@ export function useUploadImage() {
       onProgress,
     }: {
       file: File;
-      category: CourseImageCategory;
+      category: ImageUploadCategory;
       courseId?: string;
       onProgress?: (percent: number) => void;
     }) => mediaService.uploadImage(file, { category, courseId }, onProgress),

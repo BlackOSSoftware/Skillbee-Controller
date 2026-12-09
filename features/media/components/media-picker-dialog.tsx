@@ -12,7 +12,7 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { normalizeApiError } from '@/lib/api-error';
 import { cn } from '@/lib/cn';
 import { useToast } from '@/providers/toast-provider';
-import { IMAGE_MIME_TYPES, type CourseImageCategory, type MediaAsset } from '@/types/media';
+import { IMAGE_MIME_TYPES, type ImageUploadCategory, type MediaAsset } from '@/types/media';
 import { mediaPolicy, useMediaImages, useUploadImage } from '../hooks';
 
 /** Backend default IMAGE_MAX_SIZE_MB; the server re-validates and reports its own limit. */
@@ -23,7 +23,7 @@ type Tab = 'library' | 'upload';
 
 interface MediaPickerDialogProps {
   title: string;
-  category: CourseImageCategory;
+  category: ImageUploadCategory;
   courseId?: string;
   multiple?: boolean;
   /** Hard cap for multi-select (e.g. remaining gallery slots). */

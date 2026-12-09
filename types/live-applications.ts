@@ -50,7 +50,7 @@ export interface LiveCourseApplication {
   whatsappNumber: string;
   currentCompany: string;
   currentCity: string;
-  courseInterested: string;
+  courseInterested?: string;
   liveCourse: LiveApplicationCourseRef | string;
   referralSource: string;
   comment?: string;

@@ -22,11 +22,13 @@ import { ErrorState, Skeleton } from '@/components/ui/states';
 import { normalizeApiError } from '@/lib/api-error';
 import { cn } from '@/lib/cn';
 import { useToast } from '@/providers/toast-provider';
-import type { SiteContact, SiteSettingsAdmin, SocialLinks, UpdateSiteSettingsInput } from '@/types/site-settings';
+import type { OfficeAddress, SiteContact, SiteSettingsAdmin, SocialLinks, UpdateSiteSettingsInput } from '@/types/site-settings';
 import { usePublicSiteSettings, useSiteSettingsAdmin, useUpdateSiteSettings } from '../hooks';
 import { AnnouncementsManager } from './announcements-manager';
 
-const CONTACT_FIELDS: { key: keyof SiteContact; label: string; hint?: string; textarea?: boolean; max: number }[] = [
+type ContactFieldKey = Exclude<keyof SiteContact, 'secondOffice'>;
+
+const CONTACT_FIELDS: { key: ContactFieldKey; label: string; hint?: string; textarea?: boolean; max: number }[] = [
   { key: 'companyName', label: 'Company name', max: 200 },
   { key: 'email', label: 'Primary email', hint: 'Public contact email', max: 254 },
   { key: 'phone', label: 'Phone', max: 30 },
@@ -71,9 +73,12 @@ interface FormState {
   socialLinks: SocialLinks;
 }
 
+const EMPTY_OFFICE: OfficeAddress = { name: '', address: '', city: '', state: '', country: '', postalCode: '' };
+
 const EMPTY_CONTACT: SiteContact = {
   companyName: '', email: '', phone: '', alternatePhone: '', whatsappNumber: '',
   address: '', city: '', state: '', country: '', postalCode: '', gstin: '', isoCertification: '', businessHours: '',
+  secondOffice: { ...EMPTY_OFFICE },
 };
 const EMPTY_SOCIAL: SocialLinks = {
   facebook: '', instagram: '', linkedin: '', youtube: '', twitter: '', telegram: '', whatsapp: '',
@@ -81,7 +86,7 @@ const EMPTY_SOCIAL: SocialLinks = {
 
 function toForm(s: SiteSettingsAdmin): FormState {
   return {
-    contact: { ...EMPTY_CONTACT, ...(s.contact ?? {}) },
+    contact: { ...EMPTY_CONTACT, ...(s.contact ?? {}), secondOffice: { ...EMPTY_OFFICE, ...(s.contact?.secondOffice ?? {}) } },
     socialLinks: { ...EMPTY_SOCIAL, ...(s.socialLinks ?? {}) },
   };
 }
@@ -114,7 +119,7 @@ export function SiteSettingsWorkspace() {
     return () => window.removeEventListener('beforeunload', handler);
   }, [dirty]);
 
-  function setContact<K extends keyof SiteContact>(key: K, value: SiteContact[K]) {
+  function setContact<K extends ContactFieldKey>(key: K, value: SiteContact[K]) {
     setV((s) => ({ ...(s ?? form), contact: { ...(s ?? form).contact, [key]: value } }));
     setErrors((e) => ({ ...e, [`contact.${key}`]: undefined }));
   }
@@ -122,6 +127,20 @@ export function SiteSettingsWorkspace() {
   function setSocial<K extends keyof SocialLinks>(key: K, value: SocialLinks[K]) {
     setV((s) => ({ ...(s ?? form), socialLinks: { ...(s ?? form).socialLinks, [key]: value } }));
     setErrors((e) => ({ ...e, [`social.${key}`]: undefined }));
+  }
+
+  function setOffice<K extends keyof OfficeAddress>(key: K, value: string) {
+    setV((s) => {
+      const current = s ?? form;
+      return {
+        ...current,
+        contact: {
+          ...current.contact,
+          secondOffice: { ...EMPTY_OFFICE, ...(current.contact.secondOffice ?? {}), [key]: value },
+        },
+      };
+    });
+    setErrors((e) => ({ ...e, [`office.${key}`]: undefined }));
   }
 
   function validate(): boolean {
@@ -147,9 +166,15 @@ export function SiteSettingsWorkspace() {
     if (!validate() || update.isPending) return;
     const contact = { ...form.contact } as SiteContact;
     for (const key of Object.keys(contact) as Array<keyof SiteContact>) {
+      if (key === 'secondOffice') continue;
       contact[key] = contact[key].trim();
     }
     contact.gstin = contact.gstin.toUpperCase();
+    const office = { ...(contact.secondOffice ?? {}) } as OfficeAddress;
+    for (const key of Object.keys(office) as Array<keyof OfficeAddress>) {
+      office[key] = (office[key] ?? '').trim();
+    }
+    contact.secondOffice = office;
     const input: UpdateSiteSettingsInput = {
       contact,
       socialLinks: form.socialLinks,
@@ -201,6 +226,35 @@ export function SiteSettingsWorkspace() {
                     <Textarea id={`contact-${f.key}`} rows={2} value={form.contact[f.key]} onChange={(e) => setContact(f.key, e.target.value as SiteContact[typeof f.key])} maxLength={f.max} />
                   ) : (
                     <Input id={`contact-${f.key}`} value={form.contact[f.key]} onChange={(e) => setContact(f.key, e.target.value as SiteContact[typeof f.key])} maxLength={f.max} />
+                  )}
+                </Field>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        <Card className="space-y-4 p-4 sm:p-5">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <Building2 className="size-4 text-primary" aria-hidden /> Second office
+          </h2>
+          <p className="text-xs text-ink-muted">Optional — shown on the public contact page when filled (e.g. Hyderabad Office).</p>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {(
+              [
+                { key: 'name', label: 'Office name', max: 120 },
+                { key: 'address', label: 'Address', max: 500, textarea: true },
+                { key: 'city', label: 'City', max: 120 },
+                { key: 'state', label: 'State', max: 120 },
+                { key: 'country', label: 'Country', max: 120 },
+                { key: 'postalCode', label: 'Postal code', max: 20 },
+              ] as { key: keyof OfficeAddress; label: string; max: number; textarea?: boolean }[]
+            ).map((f) => (
+              <div key={f.key} className={f.textarea ? 'sm:col-span-2' : undefined}>
+                <Field id={`office-${f.key}`} label={f.label}>
+                  {f.textarea ? (
+                    <Textarea id={`office-${f.key}`} rows={2} value={form.contact.secondOffice?.[f.key] ?? ''} onChange={(e) => setOffice(f.key, e.target.value)} maxLength={f.max} />
+                  ) : (
+                    <Input id={`office-${f.key}`} value={form.contact.secondOffice?.[f.key] ?? ''} onChange={(e) => setOffice(f.key, e.target.value)} maxLength={f.max} />
                   )}
                 </Field>
               </div>

@@ -150,6 +150,62 @@ export interface UpdateCourseSeoInput {
   schemaData?: Record<string, unknown>;
 }
 
+// ---------- Service SEO ----------
+
+/** `mapServiceSeoResponse()` — GET/PATCH /admin/seo/services/:id. */
+export interface ServiceSeoData {
+  serviceId: string;
+  title: string;
+  slug: string;
+  status: string;
+  publicPath: string;
+  seoTitle: string;
+  metaDescription: string;
+  canonicalUrl: string;
+  robotsIndex: boolean;
+  robotsFollow: boolean;
+  ogTitle: string;
+  ogDescription: string;
+  ogImage: string;
+  twitterTitle: string;
+  twitterDescription: string;
+  twitterImage: string;
+  focusKeyword: string;
+  secondaryKeywords: string[];
+  schemaType: string;
+  schemaData: Record<string, unknown>;
+  imageAlt: string;
+}
+
+/** Minimal service row from GET /admin/seo/services (SEO picker). */
+export interface SeoServiceOption {
+  id: string;
+  title: string;
+  slug: string;
+  status: string;
+}
+
+export interface UpdateServiceSeoInput {
+  seoTitle?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  slug?: string;
+  canonicalUrl?: string;
+  robotsIndex?: boolean;
+  robotsFollow?: boolean;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  twitterTitle?: string;
+  twitterDescription?: string;
+  twitterImage?: string;
+  focusKeyword?: string;
+  secondaryKeywords?: string[];
+  schemaType?: string;
+  schemaData?: Record<string, unknown>;
+  imageAlt?: string;
+}
+
 // ---------- Redirects ----------
 
 export type RedirectType = 301 | 302;

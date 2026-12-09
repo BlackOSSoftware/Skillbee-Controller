@@ -9,13 +9,15 @@ import { CourseSeoManager } from './course-seo';
 import { GlobalSeoSettings } from './global-settings';
 import { PageSeoManager } from './page-seo';
 import { RedirectManager } from './redirects';
+import { ServicesSeoManager } from './services-seo';
 
-type Tab = 'settings' | 'pages' | 'courses' | 'redirects';
+type Tab = 'settings' | 'pages' | 'courses' | 'services' | 'redirects';
 
 const TABS: { key: Tab; label: string; description: string }[] = [
   { key: 'settings', label: 'Global Settings', description: 'Site-wide defaults, organization and sitemap' },
   { key: 'pages', label: 'Page SEO', description: 'Metadata for built-in public pages' },
   { key: 'courses', label: 'Course SEO', description: 'Per-course metadata, slug and social tags' },
+  { key: 'services', label: 'Service SEO', description: 'Per-service metadata, indexing and completeness' },
   { key: 'redirects', label: 'Redirects', description: '301/302 redirect rules' },
 ];
 
@@ -54,6 +56,7 @@ export function SeoWorkspace() {
       {tab === 'settings' ? <GlobalSeoSettings /> : null}
       {tab === 'pages' ? <PageSeoManager /> : null}
       {tab === 'courses' ? <CourseSeoManager /> : null}
+      {tab === 'services' ? <ServicesSeoManager /> : null}
       {tab === 'redirects' ? <RedirectManager /> : null}
     </>
   );

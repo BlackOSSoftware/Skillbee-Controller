@@ -9,12 +9,16 @@ import type {
   RedirectListResponse,
   SeoCourseOption,
   SeoRedirect,
+  SeoServiceOption,
   SeoSettings,
+  ServiceSeoData,
   UpdateCourseSeoInput,
+  UpdateServiceSeoInput,
   UpdatePageSeoInput,
   UpdateRedirectInput,
   UpdateSeoSettingsInput,
 } from '@/types/seo';
+import type { ServiceSeoListItem } from '@/types/services';
 
 export const seoService = {
   // ---- Global settings ----
@@ -52,6 +56,26 @@ export const seoService = {
   async updateCourseSeo(id: string, input: UpdateCourseSeoInput): Promise<CourseSeoData> {
     const res = await apiClient.patch<ApiEnvelope<CourseSeoData>>(`/admin/seo/courses/${encodeURIComponent(id)}`, input);
     return res.data.data;
+  },
+
+  // ---- Service SEO ----
+  async getServiceSeo(id: string): Promise<ServiceSeoData> {
+    const res = await apiClient.get<ApiEnvelope<ServiceSeoData>>(`/admin/seo/services/${encodeURIComponent(id)}`);
+    return res.data.data;
+  },
+  async updateServiceSeo(id: string, input: UpdateServiceSeoInput): Promise<ServiceSeoData> {
+    const res = await apiClient.patch<ApiEnvelope<ServiceSeoData>>(`/admin/seo/services/${encodeURIComponent(id)}`, input);
+    return res.data.data;
+  },
+  /** Minimal service list for the picker — same endpoint as the SEO table. */
+  async listServicesForSeoPicker(params: { page?: number; limit?: number; search?: string }): Promise<{ data: SeoServiceOption[]; pagination: Pagination }> {
+    const res = await apiClient.get<ApiEnvelope<ServiceSeoListItem[]> & { pagination: Pagination }>('/admin/seo/services', {
+      params: compactParams(params),
+    });
+    return {
+      data: (res.data.data ?? []).map((s) => ({ id: s.id, title: s.title, slug: s.slug, status: s.status })),
+      pagination: res.data.pagination,
+    };
   },
 
   // ---- Redirects ----

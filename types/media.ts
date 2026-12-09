@@ -75,7 +75,7 @@ export interface MediaImageListParams {
   page: number;
   limit: number;
   search?: string;
-  category?: CourseImageCategory;
+  category?: ImageUploadCategory;
 }
 
 export interface MediaListResponse {

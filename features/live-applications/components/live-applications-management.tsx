@@ -222,7 +222,6 @@ export function LiveApplicationsManagement() {
                       </td>
                       <td className="px-3 py-3">
                         <span className="block max-w-56 truncate text-ink">{courseTitle(a)}</span>
-                        <span className="block text-xs text-ink-subtle">{a.courseInterested}</span>
                       </td>
                       <td className="hidden px-3 py-3 md:table-cell">
                         <span className="block text-xs text-ink">{a.currentCompany}</span>
@@ -323,10 +322,7 @@ export function LiveApplicationsManagement() {
               <Field id="la-company" label="Company">
                 <Input id="la-company" value={app.currentCompany} readOnly />
               </Field>
-              <Field id="la-course" label="Course interested">
-                <Input id="la-course" value={app.courseInterested} readOnly />
-              </Field>
-              <Field id="la-livecourse" label="Live course">
+              <Field id="la-livecourse" label="Course">
                 <Input id="la-livecourse" value={courseTitle(app)} readOnly />
               </Field>
               <Field id="la-referral" label="Referral source">

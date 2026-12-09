@@ -106,6 +106,9 @@ export const queryKeys = {
     courses: {
       detail: (id: string) => [...queryKeys.seo.all, 'courses', 'detail', id] as const,
     },
+    services: {
+      detail: (id: string) => [...queryKeys.seo.all, 'services', 'detail', id] as const,
+    },
     redirects: {
       lists: () => [...queryKeys.seo.all, 'redirects', 'list'] as const,
       list: (params: RedirectListParams) => [...queryKeys.seo.redirects.lists(), params] as const,
@@ -138,6 +141,15 @@ export const queryKeys = {
     settings: () => [...queryKeys.googleReviews.all, 'settings'] as const,
     lists: () => [...queryKeys.googleReviews.all, 'list'] as const,
     list: (params: Record<string, unknown>) => [...queryKeys.googleReviews.lists(), params] as const,
+  },
+  services: {
+    all: ['services'] as const,
+    lists: () => [...queryKeys.services.all, 'list'] as const,
+    list: (params: Record<string, unknown>) => [...queryKeys.services.lists(), params] as const,
+    detail: (id: string) => [...queryKeys.services.all, 'detail', id] as const,
+    categories: () => [...queryKeys.services.all, 'categories'] as const,
+    settings: () => [...queryKeys.services.all, 'settings'] as const,
+    seoList: (params: Record<string, unknown>) => [...queryKeys.services.all, 'seo', params] as const,
   },
   announcements: {
     all: ['announcements'] as const,
