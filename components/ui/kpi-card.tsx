@@ -12,34 +12,34 @@ export type KpiTone = 'purple' | 'teal' | 'sky' | 'coral' | 'amber' | 'slate';
 /** Soft gradient card with a tinted shadow (deeper in dark). Full class strings so Tailwind can see them. */
 const TONES: Record<KpiTone, { card: string; ring: string; check: string }> = {
   purple: {
-    card: 'from-[#c78ff6] to-[#9a73f0] shadow-[0_10px_24px_-12px_rgb(154_115_240/0.75)] dark:from-[#a970ea] dark:to-[#7c5ce0] dark:shadow-[0_10px_26px_-14px_rgb(124_92_224/0.7)]',
-    ring: 'ring-[#9a73f0]/55',
-    check: 'text-[#8a63e6]',
+    card: 'from-[#7c3aed] to-[#5b21b6] shadow-[0_10px_24px_-12px_rgb(91_33_182/0.8)] dark:from-[#6d28d9] dark:to-[#4c1d95] dark:shadow-[0_10px_26px_-14px_rgb(76_29_149/0.8)]',
+    ring: 'ring-[#7c3aed]/60',
+    check: 'text-[#a78bfa]',
   },
   sky: {
-    card: 'from-[#6db4f2] to-[#6a78ef] shadow-[0_10px_24px_-12px_rgb(106_120_239/0.75)] dark:from-[#4f9be6] dark:to-[#5763e0] dark:shadow-[0_10px_26px_-14px_rgb(87_99_224/0.7)]',
-    ring: 'ring-[#6a78ef]/55',
-    check: 'text-[#5a68e0]',
+    card: 'from-[#0284c7] to-[#4338ca] shadow-[0_10px_24px_-12px_rgb(67_56_202/0.8)] dark:from-[#0369a1] dark:to-[#3730a3] dark:shadow-[0_10px_26px_-14px_rgb(55_48_163/0.8)]',
+    ring: 'ring-[#0284c7]/60',
+    check: 'text-[#7dd3fc]',
   },
   coral: {
-    card: 'from-[#ffb68c] to-[#ff8c8f] shadow-[0_10px_24px_-12px_rgb(255_140_143/0.8)] dark:from-[#f39a72] dark:to-[#ec6f7b] dark:shadow-[0_10px_26px_-14px_rgb(236_111_123/0.65)]',
-    ring: 'ring-[#ff8c8f]/60',
-    check: 'text-[#f0727a]',
+    card: 'from-[#e11d48] to-[#be123c] shadow-[0_10px_24px_-12px_rgb(190_18_60/0.8)] dark:from-[#be123c] dark:to-[#9f1239] dark:shadow-[0_10px_26px_-14px_rgb(159_18_57/0.8)]',
+    ring: 'ring-[#e11d48]/60',
+    check: 'text-[#fda4af]',
   },
   teal: {
-    card: 'from-[#5ed8c3] to-[#2fb2c0] shadow-[0_10px_24px_-12px_rgb(47_178_192/0.75)] dark:from-[#3cc2ad] dark:to-[#1f97a8] dark:shadow-[0_10px_26px_-14px_rgb(31_151_168/0.65)]',
-    ring: 'ring-[#2fb2c0]/55',
-    check: 'text-[#22a0ae]',
+    card: 'from-[#0d9488] to-[#1d4ed8] shadow-[0_10px_24px_-12px_rgb(29_78_216/0.8)] dark:from-[#0f766e] dark:to-[#1e40af] dark:shadow-[0_10px_26px_-14px_rgb(30_64_175/0.8)]',
+    ring: 'ring-[#0d9488]/60',
+    check: 'text-[#5eead4]',
   },
   amber: {
-    card: 'from-[#ffcf72] to-[#ffa25a] shadow-[0_10px_24px_-12px_rgb(255_162_90/0.8)] dark:from-[#eeb752] dark:to-[#ec8a45] dark:shadow-[0_10px_26px_-14px_rgb(236_138_69/0.6)]',
-    ring: 'ring-[#ffa25a]/60',
-    check: 'text-[#e88a3d]',
+    card: 'from-[#d97706] to-[#c2410c] shadow-[0_10px_24px_-12px_rgb(194_65_12/0.8)] dark:from-[#b45309] dark:to-[#9a3412] dark:shadow-[0_10px_26px_-14px_rgb(154_52_18/0.8)]',
+    ring: 'ring-[#d97706]/60',
+    check: 'text-[#fcd34d]',
   },
   slate: {
-    card: 'from-[#a3afc4] to-[#7c88a0] shadow-[0_10px_24px_-12px_rgb(124_136_160/0.75)] dark:from-[#5d6880] dark:to-[#454f66] dark:shadow-[0_10px_26px_-14px_rgb(0_0_0/0.6)]',
-    ring: 'ring-[#7c88a0]/55',
-    check: 'text-[#6b778f]',
+    card: 'from-[#475569] to-[#1e293b] shadow-[0_10px_24px_-12px_rgb(30_41_59/0.8)] dark:from-[#334155] dark:to-[#0f172a] dark:shadow-[0_10px_26px_-14px_rgb(2_6_23/0.8)]',
+    ring: 'ring-[#475569]/60',
+    check: 'text-[#cbd5e1]',
   },
 };
 

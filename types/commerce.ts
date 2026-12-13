@@ -22,6 +22,7 @@ export interface OrderItem {
   currency: string;
   discountPaise: number;
   taxPaise: number;
+  taxIncludedPaise?: number;
   itemTotalPaise: number;
 }
 
@@ -49,6 +50,7 @@ export interface Order {
   subtotalPaise: number;
   discountPaise: number;
   taxPaise: number;
+  taxIncludedPaise?: number;
   totalPaise: number;
   totalAmount: number;
   currency: string;
@@ -57,6 +59,10 @@ export interface Order {
   paymentGateway: PaymentGatewayName;
   paymentCurrency: string | null;
   paymentAmountMinor: number | null;
+  capturedAmountMinor?: number | null;
+  gatewayFeeMinor?: number | null;
+  gatewayFeeGstMinor?: number | null;
+  amountDiscrepancy?: boolean;
   fxSnapshot: { fromCurrency: string; toCurrency: string; rate: string; source: string; originalAmountMinor: number; convertedAmountMinor: number; convertedAt: string } | null;
   gatewayOrderId: string | null;
   gatewayPaymentId: string | null;

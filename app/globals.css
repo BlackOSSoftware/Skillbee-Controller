@@ -3,80 +3,86 @@
 /* Class-based dark mode: `.dark` on <html> (set before paint by the theme script). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Light: soft cool-grey canvas, borderless white cards with airy shadows, white sidebar, cyan accent. */
+/* Light: SkillBee brand palette — Powder Blue primary, soft lavender surfaces, warm peach accent. */
 :root {
   color-scheme: light;
-  --canvas: #f5f6fa;
+  --canvas: #f8fafc;
   --surface: #ffffff;
-  --surface-2: #f1f2f8;
-  --line: #d2d6e4;
-  --sidebar: #f7f8fc;
-  --sidebar-2: #f7f8fc;
-  --sidebar-line: #e0e3ee;
-  --sidebar-hover: rgb(10 95 133 / 0.12);
-  --sidebar-active: rgb(10 95 133 / 0.17);
-  --sidebar-ink: #171a29;
-  --sidebar-ink-muted: #3d4260;
-  --sidebar-ink-subtle: #5f6480;
+  --surface-2: #f1f5f9;
+  --line: #e2e8f0;
+  --sidebar: #f1f5f9;
+  --sidebar-2: #e2e8f0;
+  --sidebar-line: #e2e8f0;
+  --sidebar-hover: rgb(37 99 235 / 0.12);
+  --sidebar-active: #2563eb;
+  --sidebar-ink: #111827;
+  --sidebar-ink-muted: #1f2937;
+  --sidebar-ink-subtle: #374151;
   --field: #ffffff;
-  --field-border: #c2c7d8;
-  --field-border-hover: #a4abc2;
-  --ink: #171a29;
-  --ink-muted: #3d4260;
-  --ink-subtle: #5f6480;
-  --primary: #0b6391;
-  --primary-hover: #08496e;
+  --field-border: #e2e8f0;
+  --field-border-hover: #cbd5e1;
+  --ink: #111827;
+  --ink-muted: #1f2937;
+  --ink-subtle: #374151;
+  --primary: #2563eb;
+  --primary-strong: #1d4ed8;
+  --primary-hover: #1e40af;
   --primary-fg: #ffffff;
-  --brand: #0d9ecb;
-  --brand-soft: #2ea9d6;
-  --accent: #3a4cb5;
-  --success: #0f5634;
-  --warning: #744600;
-  --danger: #9a2a3c;
-  --info: #234a9e;
-  --overlay: rgb(24 28 44 / 0.42);
-  --shadow-card: 0 1px 2px rgb(45 49 66 / 0.05), 0 10px 26px -12px rgb(45 49 66 / 0.14);
-  --shadow-pop: 0 16px 36px -12px rgb(45 49 66 / 0.26), 0 2px 6px -2px rgb(45 49 66 / 0.08);
+  --brand: #2563eb;
+  --brand-soft: #3b82f6;
+  --accent: #f5b69e;
+  --success: #0e6b45;
+  --warning: #7a5200;
+  --danger: #9e2b40;
+  --info: #3d5a99;
+  --navy: #1c2340;
+  --navy-2: #252c52;
+  --overlay: rgb(27 32 55 / 0.45);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 10px 26px -12px rgb(15 23 42 / 0.12);
+  --shadow-pop: 0 16px 36px -12px rgb(15 23 42 / 0.2), 0 2px 6px -2px rgb(15 23 42 / 0.08);
 }
 
-/* Dark: same soft layout as light on a deep navy canvas, with the cyan accent and gradient highlights. */
+/* Dark: SkillBee brand palette on deep indigo surfaces — Powder Blue stays the interaction color. */
 .dark {
   color-scheme: dark;
-  --canvas: #0a0d15;
-  --surface: #12151f;
-  --surface-2: #1a1f30;
-  --line: #242a40;
-  --sidebar: #0e111b;
-  --sidebar-2: #0e111b;
-  --sidebar-line: #1e2436;
-  --sidebar-hover: rgb(56 189 248 / 0.1);
-  --sidebar-active: rgb(56 189 248 / 0.16);
-  --sidebar-ink: #eef0f8;
-  --sidebar-ink-muted: #b0b7cf;
-  --sidebar-ink-subtle: #848ca8;
-  --field: #0e1119;
-  --field-border: #272e45;
-  --field-border-hover: #424b68;
-  --ink: #eef0f8;
-  --ink-muted: #b8bfd4;
-  --ink-subtle: #8a92ab;
-  --primary: #23aede;
-  --primary-hover: #4cc0ee;
+  --canvas: #0f172a;
+  --surface: #1e293b;
+  --surface-2: #334155;
+  --line: #334155;
+  --sidebar: #0f172a;
+  --sidebar-2: #1e293b;
+  --sidebar-line: #334155;
+  --sidebar-hover: rgb(59 130 246 / 0.15);
+  --sidebar-active: #1e40af;
+  --sidebar-ink: #f8fafc;
+  --sidebar-ink-muted: #e2e8f0;
+  --sidebar-ink-subtle: #cbd5e1;
+  --field: #1e293b;
+  --field-border: #334155;
+  --field-border-hover: #475569;
+  --ink: #f1f5f9;
+  --ink-muted: #e2e8f0;
+  --ink-subtle: #cbd5e1;
+  --primary: #3b82f6;
+  --primary-strong: #60a5fa;
+  --primary-hover: #93c5fd;
   --primary-fg: #ffffff;
-  --brand: #3ec9ef;
-  --brand-soft: #7fe2f8;
-  --accent: #849cf5;
-  --success: #64d29c;
+  --brand: #3b82f6;
+  --brand-soft: #60a5fa;
+  --accent: #f5b69e;
+  --success: #5fce9a;
   --warning: #e8b96e;
   --danger: #ef8b98;
   --info: #85b5f2;
-  --overlay: rgb(3 5 10 / 0.68);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 30px -14px rgb(0 0 0 / 0.65);
-  --shadow-pop: 0 16px 38px -12px rgb(0 0 0 / 0.8);
+  --navy: #0a0d1a;
+  --navy-2: #11152a;
+  --overlay: rgb(4 6 12 / 0.6);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 26px -12px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 16px 36px -12px rgb(0 0 0 / 0.6), 0 2px 6px -2px rgb(0 0 0 / 0.4);
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
 
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -97,6 +103,7 @@
   --color-ink-muted: var(--ink-muted);
   --color-ink-subtle: var(--ink-subtle);
   --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
   --color-primary-hover: var(--primary-hover);
   --color-primary-fg: var(--primary-fg);
   --color-brand: var(--brand);
@@ -106,6 +113,8 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-info: var(--info);
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
   --color-overlay: var(--overlay);
   --shadow-card: var(--shadow-card);
   --shadow-pop: var(--shadow-pop);
@@ -117,9 +126,19 @@ body {
 }
 
 h1,
-h2,
+h2 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+h1[class],
+h2[class] {
+  font-weight: 700;
+}
+
 h3 {
   font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 /* Typography for sanitized lesson HTML */

@@ -30,7 +30,9 @@ export function useSessionQuery() {
     staleTime: 5 * 60_000,
     refetchOnWindowFocus: true,
     refetchInterval: 5 * 60_000,
-    retry: false,
+    // One extra retry after axios-level retries — handles longer backend cold starts.
+    retry: 1,
+    retryDelay: 2000,
   });
 }
 

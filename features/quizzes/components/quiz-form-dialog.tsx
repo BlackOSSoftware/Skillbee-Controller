@@ -8,7 +8,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { normalizeApiError } from '@/lib/api-error';
 import { hasPermissions } from '@/lib/roles';
 import { useToast } from '@/providers/toast-provider';
-import { SHOW_RESULTS_OPTIONS, type CreateQuizInput, type Quiz, type QuizShowResults, type UpdateQuizInput } from '@/types/quizzes';
+import { SHOW_RESULTS_OPTIONS, type CreateQuizInput, type Quiz, type QuizAttemptGateMode, type QuizShowResults, type UpdateQuizInput } from '@/types/quizzes';
 import { Toggle } from '@/features/courses/components/form-controls';
 import { useCourseOptions } from '@/features/enrollments/hooks';
 import { useCreateQuiz, useUpdateQuiz } from '../hooks';
@@ -40,6 +40,8 @@ interface Values {
   availabilityEnabled: boolean;
   startsAt: string;
   endsAt: string;
+  attemptGateMode: QuizAttemptGateMode;
+  attemptGateProgress: string;
 }
 
 type Errors = Partial<Record<keyof Values, string>>;
@@ -79,6 +81,8 @@ function initialValues(q?: Quiz): Values {
     availabilityEnabled: Boolean(q?.availability?.enabled),
     startsAt: toLocalInput(q?.availability?.startsAt),
     endsAt: toLocalInput(q?.availability?.endsAt),
+    attemptGateMode: q?.attemptGate?.mode ?? 'anytime',
+    attemptGateProgress: q?.attemptGate?.progressPercentage != null ? String(q.attemptGate.progressPercentage) : '50',
   };
 }
 
@@ -114,6 +118,10 @@ function validate(v: Values, mode: 'create' | 'edit'): Errors {
   if (tags.length > 30) e.tags = 'Up to 30 tags.';
   else if (tags.some((t) => t.length > 50)) e.tags = 'Each tag must be 50 characters or less.';
   if (v.availabilityEnabled && v.startsAt && v.endsAt && new Date(v.startsAt) >= new Date(v.endsAt)) e.endsAt = 'Must be after the start.';
+  if (v.attemptGateMode === 'progress_percentage') {
+    const n = Number(v.attemptGateProgress);
+    if (!Number.isInteger(n) || n < 1 || n > 100) e.attemptGateProgress = 'Whole number between 1 and 100.';
+  }
   return e;
 }
 
@@ -145,6 +153,10 @@ function toInput(v: Values): CreateQuizInput {
       startsAt: v.availabilityEnabled && v.startsAt ? new Date(v.startsAt).toISOString() : null,
       endsAt: v.availabilityEnabled && v.endsAt ? new Date(v.endsAt).toISOString() : null,
     },
+    attemptGate: {
+      mode: v.attemptGateMode,
+      progressPercentage: v.attemptGateMode === 'progress_percentage' ? Number(v.attemptGateProgress) : null,
+    },
   };
 }
 
@@ -175,6 +187,10 @@ function diff(q: Quiz, next: CreateQuizInput): UpdateQuizInput {
       enabled: Boolean(q.availability?.enabled),
       startsAt: q.availability?.enabled && q.availability.startsAt ? new Date(q.availability.startsAt).toISOString() : null,
       endsAt: q.availability?.enabled && q.availability.endsAt ? new Date(q.availability.endsAt).toISOString() : null,
+    },
+    attemptGate: {
+      mode: q.attemptGate?.mode ?? 'anytime',
+      progressPercentage: q.attemptGate?.progressPercentage ?? null,
     },
   };
   const out: UpdateQuizInput = {};
@@ -377,6 +393,21 @@ export function QuizFormDialog({ mode, quiz, onClose, onSaved }: QuizFormDialogP
             <Toggle id="qf-correct" label="Show correct answers" checked={values.showCorrectAnswers} onChange={(v) => set('showCorrectAnswers', v)} />
             <Toggle id="qf-explain" label="Show explanations" checked={values.showExplanation} onChange={(v) => set('showExplanation', v)} />
           </div>
+        </Section>
+
+        <Section title="When learners can attempt">
+          <Field id="qf-attemptGateMode" label="Attempt availability" hint="Controls when enrolled learners may start this quiz.">
+            <Select id="qf-attemptGateMode" value={values.attemptGateMode} onChange={(e) => set('attemptGateMode', e.target.value as QuizAttemptGateMode)}>
+              <option value="anytime">Anytime after enrollment</option>
+              <option value="progress_percentage">After course progress reaches a %</option>
+              <option value="course_completion">After completing the whole course</option>
+            </Select>
+          </Field>
+          {values.attemptGateMode === 'progress_percentage' ? (
+            <div className="w-40">
+              {num('attemptGateProgress', 'Required course progress (%)', { min: 1, max: 100, step: 1, required: true })}
+            </div>
+          ) : null}
         </Section>
 
         <Section title="Availability">

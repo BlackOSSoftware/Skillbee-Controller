@@ -12,7 +12,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const { collapsed, toggle } = useSidebarCollapsed();
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-canvas">
       <Sidebar
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}

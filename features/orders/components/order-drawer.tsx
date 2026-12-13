@@ -303,6 +303,16 @@ export function OrderDrawer({ seed, onClose, onOpen }: OrderDrawerProps) {
                   {o.fxSnapshot ? ` at ${o.fxSnapshot.rate} (${o.fxSnapshot.source})` : ''}
                 </p>
               ) : null}
+              {o.amountDiscrepancy ? (
+                <p className="mt-1 text-xs font-medium text-warning">
+                  Amount discrepancy — gateway captured{' '}
+                  {formatMoney(o.capturedAmountMinor ?? null, o.paymentCurrency || o.currency)}
+                  {o.gatewayFeeMinor != null
+                    ? ` (incl. gateway fee ${formatMoney(o.gatewayFeeMinor, o.paymentCurrency || o.currency)}`
+                    : ''}
+                  {o.gatewayFeeGstMinor != null ? ` + GST ${formatMoney(o.gatewayFeeGstMinor, o.paymentCurrency || o.currency)})` : o.gatewayFeeMinor != null ? ')' : ''}
+                </p>
+              ) : null}
             </div>
 
             <section>
@@ -340,6 +350,12 @@ export function OrderDrawer({ seed, onClose, onOpen }: OrderDrawerProps) {
                   <dt>Tax</dt>
                   <dd className="tabular-nums">{formatMoney(o.taxPaise, o.currency)}</dd>
                 </div>
+                {(o.taxIncludedPaise ?? 0) > 0 ? (
+                  <div className="flex justify-between text-ink-muted">
+                    <dt>GST included</dt>
+                    <dd className="tabular-nums">{formatMoney(o.taxIncludedPaise ?? 0, o.currency)}</dd>
+                  </div>
+                ) : null}
                 <div className="flex justify-between border-t border-line pt-1 font-semibold text-ink">
                   <dt>Total</dt>
                   <dd className="tabular-nums">{formatMoney(o.totalPaise, o.currency)}</dd>

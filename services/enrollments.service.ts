@@ -10,6 +10,7 @@ import type {
   EnrollmentProgress,
   EnrollmentRecord,
   EnrollmentStatus,
+  UpdateEnrollmentInput,
 } from '@/types/enrollments';
 
 type RecordEnvelope = ApiEnvelope<{ enrollment: EnrollmentRecord }>;
@@ -30,6 +31,11 @@ export const enrollmentsService = {
 
   async updateStatus(id: string, status: EnrollmentStatus, reason?: string): Promise<EnrollmentRecord> {
     const res = await apiClient.patch<RecordEnvelope>(`/admin/enrollments/${id}/status`, { status, ...(reason ? { reason } : {}) });
+    return res.data.data.enrollment;
+  },
+
+  async update(id: string, input: UpdateEnrollmentInput): Promise<EnrollmentRecord> {
+    const res = await apiClient.patch<RecordEnvelope>(`/admin/enrollments/${id}`, input);
     return res.data.data.enrollment;
   },
 

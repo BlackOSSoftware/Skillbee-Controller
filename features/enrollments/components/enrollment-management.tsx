@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { Ban, CircleCheck, Clock, Eye, GraduationCap, PauseCircle, Plus, RefreshCw, Search, SlidersHorizontal, UserCheck, Users, X } from 'lucide-react';
+import { Ban, CalendarClock, CircleCheck, Clock, Eye, GraduationCap, PauseCircle, Plus, RefreshCw, Search, SlidersHorizontal, UserCheck, Users, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -32,6 +32,7 @@ import { useCourseOptions, useEnrollmentsList, useEnrollmentStats, type Enrollme
 import { completionLabel, EnrollmentStatusBadge, Initials, ProgressBar, statusLabel, typeLabel } from '../display';
 import { EnrollmentCreateDialog } from './enrollment-create-dialog';
 import { EnrollmentDrawer } from './enrollment-drawer';
+import { EnrollmentExtendDialog } from './enrollment-extend-dialog';
 import { EnrollmentStatusDialog } from './enrollment-status-dialog';
 
 const PAGE_SIZES = [10, 20, 50];
@@ -81,7 +82,8 @@ type DialogState =
   | { type: 'none' }
   | { type: 'create' }
   | { type: 'view'; enrollment: Enrollment }
-  | { type: 'status'; enrollment: Enrollment; initial?: EnrollmentStatus; fromView?: boolean };
+  | { type: 'status'; enrollment: Enrollment; initial?: EnrollmentStatus; fromView?: boolean }
+  | { type: 'extend'; enrollment: Enrollment; fromView?: boolean };
 
 function learnerName(e: Enrollment): string {
   return e.student ? [e.student.firstName, e.student.lastName].filter(Boolean).join(' ') || e.student.email : 'Unknown learner';
@@ -143,6 +145,9 @@ export function EnrollmentManagement() {
       { key: 'view', label: 'View progress', icon: <Eye className="size-4" />, onSelect: () => setDialog({ type: 'view', enrollment: e }) },
       { key: 'status', label: 'Change status…', icon: <RefreshCw className="size-4" />, onSelect: () => setDialog({ type: 'status', enrollment: e }) },
     ];
+    if (!['revoked', 'cancelled'].includes(e.status)) {
+      items.push({ key: 'extend', label: 'Extend access…', icon: <CalendarClock className="size-4" />, onSelect: () => setDialog({ type: 'extend', enrollment: e }) });
+    }
     if (e.status !== 'active') items.push({ key: 'activate', label: 'Activate', icon: <CircleCheck className="size-4" />, onSelect: () => setDialog({ type: 'status', enrollment: e, initial: 'active' }) });
     if (e.status === 'active') items.push({ key: 'suspend', label: 'Suspend', icon: <PauseCircle className="size-4" />, onSelect: () => setDialog({ type: 'status', enrollment: e, initial: 'suspended' }) });
     if (e.status !== 'revoked') items.push({ key: 'revoke', label: 'Revoke access', icon: <Ban className="size-4" />, tone: 'danger', onSelect: () => setDialog({ type: 'status', enrollment: e, initial: 'revoked' }) });
@@ -457,6 +462,21 @@ export function EnrollmentManagement() {
           enrollment={viewing}
           onClose={() => setDialog({ type: 'none' })}
           onChangeStatus={(e) => setDialog({ type: 'status', enrollment: e, fromView: true })}
+          onExtend={(e) => setDialog({ type: 'extend', enrollment: e, fromView: true })}
+        />
+      ) : null}
+      {dialog.type === 'extend' ? (
+        <EnrollmentExtendDialog
+          key={dialog.enrollment.id}
+          enrollment={dialog.enrollment}
+          onClose={() => setDialog(dialog.fromView ? { type: 'view', enrollment: dialog.enrollment } : { type: 'none' })}
+          onUpdated={(record) =>
+            setDialog(
+              dialog.fromView
+                ? { type: 'view', enrollment: { ...dialog.enrollment, ...record, student: dialog.enrollment.student, course: dialog.enrollment.course } }
+                : { type: 'none' }
+            )
+          }
         />
       ) : null}
       {dialog.type === 'status' ? (

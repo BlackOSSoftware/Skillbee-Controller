@@ -62,7 +62,7 @@ export function normalizeApiError(error: unknown): NormalizedApiError {
       return {
         status: null,
         code: 'NETWORK_ERROR',
-        message: 'Cannot reach the SkillBee API. Check that the backend is running and CORS allows this origin.',
+        message: 'Cannot reach the SkillBee API. The backend may be starting up — please wait a moment and try again.',
         fieldErrors: [],
       };
     }

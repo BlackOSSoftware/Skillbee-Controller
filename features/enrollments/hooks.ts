@@ -8,7 +8,7 @@ import { dashboardService } from '@/services/dashboard.service';
 import { enrollmentsService } from '@/services/enrollments.service';
 import { usersService } from '@/services/users.service';
 import type { CourseListParams } from '@/types/courses';
-import type { CreateEnrollmentInput, EnrollmentListParams, EnrollmentRecord, EnrollmentStatus } from '@/types/enrollments';
+import type { CreateEnrollmentInput, EnrollmentListParams, EnrollmentRecord, EnrollmentStatus, UpdateEnrollmentInput } from '@/types/enrollments';
 import type { UsersListParams } from '@/types/users';
 
 export function useEnrollmentsList(params: EnrollmentListParams) {
@@ -125,6 +125,14 @@ export function useUpdateEnrollmentStatus() {
   const invalidate = useInvalidateEnrollment();
   return useMutation({
     mutationFn: ({ id, status, reason }: { id: string; status: EnrollmentStatus; reason?: string }) => enrollmentsService.updateStatus(id, status, reason),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateEnrollment() {
+  const invalidate = useInvalidateEnrollment();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: UpdateEnrollmentInput }) => enrollmentsService.update(id, input),
     onSuccess: invalidate,
   });
 }

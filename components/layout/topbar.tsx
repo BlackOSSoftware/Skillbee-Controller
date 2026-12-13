@@ -16,7 +16,7 @@ export function Topbar({
   onToggleCollapse?: () => void;
 }) {
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-canvas px-4 sm:px-6">
       <button
         type="button"
         onClick={onOpenMenu}

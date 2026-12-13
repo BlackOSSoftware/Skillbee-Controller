@@ -78,9 +78,12 @@ function delay(ms: number): Promise<void> {
 /** Retry a request that never reached the server (backend cold start, brief drops). */
 async function retryOnConnectionError(error: AxiosError, client: typeof apiClient): Promise<unknown> {
   const original = error.config as RetriableConfig | undefined;
-  if (isConnectionError(error) && original && (original._networkRetries ?? 0) < 2) {
+  const maxRetries = 5;
+  if (isConnectionError(error) && original && (original._networkRetries ?? 0) < maxRetries) {
     original._networkRetries = (original._networkRetries ?? 0) + 1;
-    await delay(original._networkRetries === 1 ? 800 : 1600);
+    // Exponential backoff: 500ms, 1s, 2s, 4s, 8s — total ~15.5s window
+    const delayMs = 500 * Math.pow(2, original._networkRetries - 1);
+    await delay(delayMs);
     return client(original);
   }
   return Promise.reject(error);

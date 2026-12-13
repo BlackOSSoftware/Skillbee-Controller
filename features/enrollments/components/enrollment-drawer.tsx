@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, CheckCircle2, Circle, CircleDot, FileText, History, Layers, ListChecks, PlayCircle, Radio, RefreshCw } from 'lucide-react';
+import { ArrowRight, CalendarClock, CheckCircle2, Circle, CircleDot, FileText, History, Layers, ListChecks, PlayCircle, Radio, RefreshCw } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -173,9 +173,10 @@ interface EnrollmentDrawerProps {
   enrollment: Enrollment;
   onClose: () => void;
   onChangeStatus: (enrollment: Enrollment) => void;
+  onExtend?: (enrollment: Enrollment) => void;
 }
 
-export function EnrollmentDrawer({ enrollment: e, onClose, onChangeStatus }: EnrollmentDrawerProps) {
+export function EnrollmentDrawer({ enrollment: e, onClose, onChangeStatus, onExtend }: EnrollmentDrawerProps) {
   const [tab, setTab] = useState<Tab>('progress');
   const name = e.student ? [e.student.firstName, e.student.lastName].filter(Boolean).join(' ') || e.student.email : 'Unknown learner';
 
@@ -202,10 +203,18 @@ export function EnrollmentDrawer({ enrollment: e, onClose, onChangeStatus }: Enr
               </button>
             ))}
           </div>
-          <Button size="sm" variant="secondary" onClick={() => onChangeStatus(e)}>
-            <RefreshCw className="size-3.5" aria-hidden />
-            Change status
-          </Button>
+          <div className="flex items-center gap-2">
+            {onExtend && !['revoked', 'cancelled'].includes(e.status) ? (
+              <Button size="sm" variant="secondary" onClick={() => onExtend(e)}>
+                <CalendarClock className="size-3.5" aria-hidden />
+                Extend access
+              </Button>
+            ) : null}
+            <Button size="sm" variant="secondary" onClick={() => onChangeStatus(e)}>
+              <RefreshCw className="size-3.5" aria-hidden />
+              Change status
+            </Button>
+          </div>
         </div>
       }
     >

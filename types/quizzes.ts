@@ -19,6 +19,14 @@ export type Difficulty = (typeof DIFFICULTIES)[number];
 
 export type AnswerMatchingMode = 'exact' | 'case_insensitive' | 'normalized';
 
+/** When learners may attempt the quiz (`Quiz.attemptGate`). */
+export type QuizAttemptGateMode = 'anytime' | 'progress_percentage' | 'course_completion';
+
+export interface QuizAttemptGate {
+  mode: QuizAttemptGateMode;
+  progressPercentage: number | null;
+}
+
 export interface QuestionOption {
   id: string;
   text: string;
@@ -69,6 +77,7 @@ export interface Quiz {
   questionsToSelect: number | null;
   tags: string[];
   availability: { enabled?: boolean; startsAt?: string | null; endsAt?: string | null; timezone?: string } | null;
+  attemptGate: QuizAttemptGate;
   status: QuizStatus;
   publishedAt: string | null;
   version: number;
@@ -284,6 +293,7 @@ export interface CreateQuizInput {
   questionsToSelect?: number | null;
   tags?: string[];
   availability?: { enabled?: boolean; startsAt?: string | null; endsAt?: string | null };
+  attemptGate?: QuizAttemptGate;
 }
 
 /** Body for PATCH /admin/quizzes/:id (`updateQuizSchema`: partial, course is fixed). */

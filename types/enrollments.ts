@@ -64,6 +64,15 @@ export interface EnrollmentListResponse {
   pagination: Pagination;
 }
 
+/** Body for PATCH /admin/enrollments/:id (`updateEnrollmentBody`). */
+export interface UpdateEnrollmentInput {
+  enrollmentExpiresAt?: string | null;
+  status?: EnrollmentStatus;
+  enrollmentType?: EnrollmentType;
+  reason?: string;
+  revocationReason?: string;
+}
+
 /** Body for POST /admin/enrollments (`createEnrollmentBody`). */
 export interface CreateEnrollmentInput {
   studentId: string;

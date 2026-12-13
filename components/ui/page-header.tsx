@@ -22,7 +22,7 @@ export function PageHeader({ title, description, actions, icon }: PageHeaderProp
       <div className="flex min-w-0 items-center gap-3">
         {Icon ? (
           <span
-            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-cyan-400 to-sky-500 text-white shadow-[0_8px_18px_-8px_rgb(14_165_233/0.7)] dark:shadow-[0_8px_18px_-10px_rgb(14_165_233/0.6)]"
+            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary to-primary-strong text-primary-fg shadow-[0_8px_18px_-8px_rgb(141_185_240/0.7)] dark:shadow-[0_8px_18px_-10px_rgb(141_185_240/0.6)]"
             aria-hidden
           >
             <Icon className="size-5" />
