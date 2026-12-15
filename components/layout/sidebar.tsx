@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { BrandMark } from '@/components/brand/brand-logo';
 import { useAccessibleModules } from '@/hooks/use-module-access';
+import { useStaffChatUnreadDot } from '@/features/chat/hooks';
 import { cn } from '@/lib/cn';
 import { MODULE_GROUP_ORDER } from '@/lib/navigation';
 import type { ModuleGroup, ModuleStatus } from '@/types/modules';
@@ -84,6 +85,7 @@ interface SidebarProps {
 export function Sidebar({ mobileOpen, onClose, collapsed = false }: SidebarProps) {
   const pathname = usePathname();
   const modules = useAccessibleModules();
+  const chatUnread = useStaffChatUnreadDot();
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -177,11 +179,17 @@ export function Sidebar({ mobileOpen, onClose, collapsed = false }: SidebarProps
                           />
                           <span
                             className={cn(
-                              'flex size-7 shrink-0 items-center justify-center rounded-md transition-all duration-200',
+                              'relative flex size-7 shrink-0 items-center justify-center rounded-md transition-all duration-200',
                               active ? cn('ring-1 ring-inset', tone.tileActive) : cn(tone.tile, 'motion-safe:group-hover:scale-105')
                             )}
                           >
                             <Icon className={cn('size-[15px] transition-colors duration-200', active ? tone.iconActive : tone.icon)} aria-hidden />
+                            {item.slug === 'chat' && chatUnread ? (
+                              <span
+                                className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-danger ring-2 ring-canvas"
+                                aria-label="Unread chat messages"
+                              />
+                            ) : null}
                           </span>
                           {!collapsed ? (
                             <>

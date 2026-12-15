@@ -53,6 +53,40 @@ export function useStaffChats(params: StaffChatsParams) {
   return { ...query, scope };
 }
 
+/**
+ * Global "unread chat" flag for the sidebar dot — works on every admin page.
+ * Sums unreadForViewer across the first page of conversations (sorted by
+ * lastMessageAt desc, so fresh unread always lands here) and refetches on
+ * every chat:conversation socket event.
+ */
+export function useStaffChatUnreadDot(): boolean {
+  const scope = useChatScope();
+  const queryClient = useQueryClient();
+
+  const query = useQuery({
+    queryKey: [...chatKeys.all, 'unread-dot', scope],
+    queryFn: async () => {
+      const res = await chatService.list(scope, { limit: 50 });
+      return res.data.reduce((sum, c) => sum + (c.unreadForViewer ?? 0), 0);
+    },
+    staleTime: 30_000,
+  });
+
+  useEffect(() => {
+    const socket = acquireChatSocket();
+    const onConversation = () => {
+      void queryClient.invalidateQueries({ queryKey: [...chatKeys.all, 'unread-dot', scope] });
+    };
+    socket.on('chat:conversation', onConversation);
+    return () => {
+      socket.off('chat:conversation', onConversation);
+      releaseChatSocket();
+    };
+  }, [queryClient, scope]);
+
+  return (query.data ?? 0) > 0;
+}
+
 export interface OptimisticMessage extends ChatMessage {
   pending?: boolean;
   failed?: boolean;
