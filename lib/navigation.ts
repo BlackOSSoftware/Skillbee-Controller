@@ -31,6 +31,7 @@ import {
   UserCog,
   UserPlus,
   Users,
+  Video,
 } from 'lucide-react';
 import type { ModuleDefinition, ModuleGroup } from '@/types/modules';
 
@@ -143,6 +144,24 @@ export const MODULES: ModuleDefinition[] = [
       { method: 'PATCH', path: '/admin/courses/:id/status' },
       { method: 'GET', path: '/admin/courses/:id/analytics' },
       { method: 'GET', path: '/admin/courses/:courseId/topics' },
+    ],
+  },
+  {
+    slug: 'live-sessions',
+    href: '/live-sessions',
+    label: 'Live Sessions',
+    description: 'Zoom meetings, attendance and recordings for live courses.',
+    icon: Video,
+    group: 'Learning',
+    status: 'live',
+    requiredPermissions: ['courses.read'],
+    anyPermissions: ['instructor.courses.read'],
+    endpoints: [
+      { method: 'GET', path: '/admin/courses/:courseId/live-sessions' },
+      { method: 'POST', path: '/admin/lessons/:lessonId/live-session/start' },
+      { method: 'POST', path: '/admin/lessons/:lessonId/live-session/cancel' },
+      { method: 'GET', path: '/admin/lessons/:lessonId/attendance' },
+      { method: 'GET', path: '/admin/live-recordings' },
     ],
   },
   {

@@ -291,7 +291,7 @@ function TemplateEditorDialog({ template, onClose }: { template: EmailTemplate |
           <button type="button" onClick={onClose} disabled={pending} className="rounded-md px-3 py-1.5 text-sm font-medium text-ink-muted hover:bg-surface-2 disabled:opacity-60">
             Cancel
           </button>
-          <button type="submit" form="template-form" disabled={pending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60">
+          <button type="submit" form="template-form" disabled={pending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-hover disabled:opacity-60">
             {pending ? 'Saving…' : isEdit ? 'Save changes' : 'Create template'}
           </button>
         </div>

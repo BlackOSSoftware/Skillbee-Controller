@@ -59,7 +59,7 @@ export type NotificationRecipientType =
   | 'selected_course_students'
   | 'selected_users';
 
-export type NotificationDeliveryChannel = 'in_app' | 'push' | 'both';
+export type NotificationDeliveryChannel = 'app' | 'web' | 'both';
 
 /** Body for POST /admin/notifications (backend adminNotificationBody). */
 export interface CreateAdminNotificationInput {

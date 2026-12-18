@@ -2,6 +2,7 @@
 
 import { Archive, Copy, ExternalLink, Eye, FileText, FolderInput, Info, Megaphone, Paperclip, PlayCircle, Rocket, Settings2, Trash2, Undo2, type LucideIcon } from 'lucide-react';
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Field, Input, Select, Textarea } from '@/components/ui/input';
@@ -15,6 +16,7 @@ import type { CourseTopic } from '@/types/courses';
 import { LESSON_TYPES, type AdminLesson, type LessonStatus, type LessonType, type LiveSession, type UpdateLessonInput } from '@/types/curriculum';
 import { Toggle } from '@/features/courses/components/form-controls';
 import { formatDateTime } from '@/features/assignments/display';
+import { useCourseDetail } from '@/features/courses/hooks';
 import { curriculumPolicy, useAdminLesson, useArchiveLesson, useDuplicateLesson, useLessonAttachments, useLessonPreview, useLessonStatus, useUpdateLesson } from '../hooks';
 import { formatClock, fromLocalInput, LESSON_TYPE_META, LessonStatusBadge, lessonStatusLabel, toLocalInput, VideoStatusBadge } from '../display';
 import { LessonAttachmentsPanel } from './lesson-attachments-panel';
@@ -201,7 +203,20 @@ function TextContentForm({ lesson, canWrite }: { lesson: AdminLesson; canWrite: 
 
 function LiveContentForm({ lesson, canWrite }: { lesson: AdminLesson; canWrite: boolean }) {
   const l = lesson.content.liveSession ?? {};
-  const initial = { meetingProvider: l.meetingProvider ?? '', meetingUrl: l.meetingUrl ?? '', startsAt: toLocalInput(l.startsAt), endsAt: toLocalInput(l.endsAt), timezone: l.timezone ?? '', instructions: l.instructions ?? '' };
+  const course = useCourseDetail(lesson.courseId);
+  const instructors = course.data?.instructors ?? [];
+  const initial = {
+    meetingProvider: l.meetingProvider ?? '',
+    meetingUrl: l.meetingUrl ?? '',
+    startsAt: toLocalInput(l.startsAt),
+    endsAt: toLocalInput(l.endsAt),
+    timezone: l.timezone ?? '',
+    instructions: l.instructions ?? '',
+    dayNumber: l.dayNumber != null ? String(l.dayNumber) : '',
+    durationMinutes: l.durationMinutes != null ? String(l.durationMinutes) : '',
+    joinWindowMinutes: l.joinWindowMinutes != null ? String(l.joinWindowMinutes) : '',
+    instructorId: l.instructorId ?? '',
+  };
   const [v, setV] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { save, pending } = useSave(lesson, 'Live session saved');
@@ -223,6 +238,9 @@ function LiveContentForm({ lesson, canWrite }: { lesson: AdminLesson; canWrite: 
     }
     if (v.startsAt && v.endsAt && new Date(v.startsAt) >= new Date(v.endsAt)) found.endsAt = 'Must be after the start.';
     if (v.instructions.length > 2000) found.instructions = '2,000 characters or less.';
+    if (v.dayNumber.trim() && (!Number.isInteger(Number(v.dayNumber)) || Number(v.dayNumber) < 1)) found.dayNumber = 'Whole number, 1 or more.';
+    if (v.durationMinutes.trim() && (!Number.isInteger(Number(v.durationMinutes)) || Number(v.durationMinutes) < 5)) found.durationMinutes = 'At least 5 minutes.';
+    if (v.joinWindowMinutes.trim() && (!Number.isInteger(Number(v.joinWindowMinutes)) || Number(v.joinWindowMinutes) > 240)) found.joinWindowMinutes = '0–240 minutes.';
     setErrors(found);
     if (Object.values(found).some(Boolean)) return;
     const live: LiveSession = {};
@@ -234,21 +252,43 @@ function LiveContentForm({ lesson, canWrite }: { lesson: AdminLesson; canWrite: 
     if (ends) live.endsAt = ends;
     if (v.timezone.trim()) live.timezone = v.timezone.trim();
     if (v.instructions.trim()) live.instructions = v.instructions.trim();
+    if (v.dayNumber.trim()) live.dayNumber = Number(v.dayNumber);
+    if (v.durationMinutes.trim()) live.durationMinutes = Number(v.durationMinutes);
+    if (v.joinWindowMinutes.trim()) live.joinWindowMinutes = Number(v.joinWindowMinutes);
+    if (v.instructorId) live.instructorId = v.instructorId;
     save({ liveSession: live });
   }
+
+  const zoomStatus = l.zoomMeetingStatus;
+  const recStatus = l.recordingStatus;
 
   return (
     <form id="lesson-live" onSubmit={submit} noValidate className="space-y-4">
       <fieldset disabled={!canWrite || pending} className="space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field id="lv-day" label="Day number" error={errors.dayNumber} hint="e.g. 1 for Day 1">
+            <Input id="lv-day" type="number" min={1} value={v.dayNumber} onChange={(e) => set('dayNumber', e.target.value)} aria-invalid={Boolean(errors.dayNumber)} aria-describedby="lv-day-msg" />
+          </Field>
+          <Field id="lv-instructor" label="Session instructor">
+            <Select id="lv-instructor" value={v.instructorId} onChange={(e) => set('instructorId', e.target.value)}>
+              <option value="">Course instructors</option>
+              {instructors.map((i) => (
+                <option key={i.id} value={i.id}>
+                  {i.firstName} {i.lastName}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id="lv-provider" label="Provider" hint="e.g. Zoom, Google Meet">
             <Input id="lv-provider" value={v.meetingProvider} onChange={(e) => set('meetingProvider', e.target.value)} aria-describedby="lv-provider-msg" />
           </Field>
-          <Field id="lv-timezone" label="Timezone" hint="e.g. Asia/Kolkata">
+          <Field id="lv-timezone" label="Timezone" hint="IANA name, e.g. Asia/Kolkata">
             <Input id="lv-timezone" value={v.timezone} onChange={(e) => set('timezone', e.target.value)} aria-describedby="lv-timezone-msg" />
           </Field>
         </div>
-        <Field id="lv-url" label="Meeting URL" error={errors.meetingUrl} hint="Shown only to enrolled learners and staff">
+        <Field id="lv-url" label="Meeting URL" error={errors.meetingUrl} hint="Manual fallback link — shown only to enrolled learners and staff. Zoom meetings are created automatically before class.">
           <Input id="lv-url" type="url" value={v.meetingUrl} onChange={(e) => set('meetingUrl', e.target.value)} aria-invalid={Boolean(errors.meetingUrl)} aria-describedby="lv-url-msg" />
         </Field>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -259,14 +299,47 @@ function LiveContentForm({ lesson, canWrite }: { lesson: AdminLesson; canWrite: 
             <Input id="lv-end" type="datetime-local" value={v.endsAt} onChange={(e) => set('endsAt', e.target.value)} aria-invalid={Boolean(errors.endsAt)} aria-describedby="lv-end-msg" />
           </Field>
         </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field id="lv-duration" label="Duration (minutes)" error={errors.durationMinutes} hint="Used when end time is not set">
+            <Input id="lv-duration" type="number" min={5} max={1440} value={v.durationMinutes} onChange={(e) => set('durationMinutes', e.target.value)} aria-invalid={Boolean(errors.durationMinutes)} aria-describedby="lv-duration-msg" />
+          </Field>
+          <Field id="lv-joinwindow" label="Student join window (min before)" error={errors.joinWindowMinutes} hint="Default 30">
+            <Input id="lv-joinwindow" type="number" min={0} max={240} value={v.joinWindowMinutes} onChange={(e) => set('joinWindowMinutes', e.target.value)} aria-invalid={Boolean(errors.joinWindowMinutes)} aria-describedby="lv-joinwindow-msg" />
+          </Field>
+        </div>
         <Field id="lv-instructions" label="Joining instructions" error={errors.instructions}>
           <Textarea id="lv-instructions" rows={3} value={v.instructions} onChange={(e) => set('instructions', e.target.value)} aria-describedby="lv-instructions-msg" />
         </Field>
         <p className="flex items-start gap-1.5 text-xs text-ink-subtle">
           <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-          Publishing requires a meeting URL, a start and an end time.
+          Publishing requires a start and end time. When Zoom is configured, the meeting is created automatically 30 minutes before class.
         </p>
       </fieldset>
+
+      {zoomStatus && zoomStatus !== 'none' ? (
+        <div className="rounded-xl border border-line bg-surface-2/50 px-4 py-3 text-sm">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">Zoom meeting</span>
+            <Badge tone={zoomStatus === 'live' ? 'success' : zoomStatus === 'ready' || zoomStatus === 'ended' ? 'info' : zoomStatus === 'failed' || zoomStatus === 'cancelled' ? 'danger' : 'neutral'}>
+              {zoomStatus.replace(/_/g, ' ')}
+            </Badge>
+            {recStatus && recStatus !== 'not_started' ? (
+              <Badge tone={recStatus === 'available' ? 'success' : recStatus === 'failed' ? 'danger' : 'warning'}>
+                recording {recStatus}
+              </Badge>
+            ) : null}
+          </div>
+          {l.zoomJoinUrl ? (
+            <p className="mt-2 break-all text-xs text-ink-muted">
+              Join URL: <span className="font-mono">{l.zoomJoinUrl}</span>
+            </p>
+          ) : null}
+          <p className="mt-1 text-xs text-ink-subtle">
+            Managed from the Live Sessions page. Host start URL is never shown to students.
+          </p>
+        </div>
+      ) : null}
+
       {canWrite ? <SaveBar dirty={dirty} pending={pending} onReset={() => setV(initial)} form="lesson-live" /> : null}
     </form>
   );
@@ -345,8 +418,8 @@ function readiness(lesson: AdminLesson): Array<{ ok: boolean; label: string }> {
   if (lesson.type === 'live') {
     const l = c.liveSession;
     return [
-      { ok: Boolean(l?.meetingUrl), label: 'Meeting URL is set' },
       { ok: Boolean(l?.startsAt && l?.endsAt && new Date(l.startsAt) < new Date(l.endsAt)), label: 'Start and end time are set' },
+      { ok: Boolean(l?.meetingUrl || l?.zoomMeetingId), label: 'Meeting link exists or Zoom will auto-create it' },
     ];
   }
   return [{ ok: Boolean(c.resourceContent?.resourceIds.length), label: 'At least one resource is linked (archived files must be unlinked in Lesson content)' }];

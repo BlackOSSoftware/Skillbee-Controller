@@ -65,9 +65,9 @@ const RECIPIENT_LABELS: Record<NotificationRecipientType, string> = {
 };
 
 const DELIVERY_LABELS: Record<NotificationDeliveryChannel, string> = {
-  in_app: 'In-app only',
-  push: 'Push only',
-  both: 'In-app + push',
+  app: 'App only',
+  web: 'Web only',
+  both: 'App + web',
 };
 
 function typeTone(type: string): 'info' | 'success' | 'warning' | 'neutral' {
@@ -477,7 +477,7 @@ function CreateNotificationDialog({ onClose }: { onClose: () => void }) {
             <button type="button" onClick={onClose} disabled={create.isPending} className="rounded-md px-3 py-1.5 text-sm font-medium text-ink-muted hover:bg-surface-2 disabled:opacity-60">
               Cancel
             </button>
-            <button type="submit" form="notification-form" disabled={create.isPending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60">
+            <button type="submit" form="notification-form" disabled={create.isPending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-hover disabled:opacity-60">
               {create.isPending ? 'Sending…' : 'Review & send'}
             </button>
           </div>
@@ -548,7 +548,7 @@ function CreateNotificationDialog({ onClose }: { onClose: () => void }) {
             <button type="button" onClick={() => setConfirming(false)} disabled={create.isPending} className="rounded-md px-3 py-1.5 text-sm font-medium text-ink-muted hover:bg-surface-2 disabled:opacity-60">
               Go back
             </button>
-            <button type="button" onClick={confirm} disabled={create.isPending} className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60">
+            <button type="button" onClick={confirm} disabled={create.isPending} className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-hover disabled:opacity-60">
               <Send className="size-3.5" aria-hidden />
               {create.isPending ? 'Sending…' : 'Send now'}
             </button>

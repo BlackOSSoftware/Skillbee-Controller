@@ -113,7 +113,7 @@ export function FaqFormDialog({
           <button type="button" onClick={onClose} disabled={pending} className="rounded-md px-3 py-1.5 text-sm font-medium text-ink-muted hover:bg-surface-2 disabled:opacity-60">
             Cancel
           </button>
-          <button type="submit" form="faq-form" disabled={pending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60">
+          <button type="submit" form="faq-form" disabled={pending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-hover disabled:opacity-60">
             {pending ? 'Saving…' : isEdit ? 'Save changes' : 'Create draft'}
           </button>
         </div>
@@ -199,7 +199,7 @@ export function FaqStatusDialog({
             type="button"
             onClick={confirm}
             disabled={update.isPending}
-            className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+            className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-hover disabled:opacity-60"
           >
             {update.isPending ? 'Saving…' : publishing ? 'Publish' : 'Unpublish'}
           </button>

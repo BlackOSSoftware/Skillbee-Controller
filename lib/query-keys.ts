@@ -309,6 +309,14 @@ export const queryKeys = {
     storage: () => [...queryKeys.media.all, 'storage'] as const,
     categories: () => [...queryKeys.media.all, 'categories'] as const,
   },
+  liveMeetings: {
+    all: ['live-meetings'] as const,
+    courseSessions: (courseId: string) => [...queryKeys.liveMeetings.all, 'course', courseId] as const,
+    session: (lessonId: string) => [...queryKeys.liveMeetings.all, 'session', lessonId] as const,
+    attendance: (lessonId: string) => [...queryKeys.liveMeetings.all, 'attendance', lessonId] as const,
+    recordings: (params: Record<string, unknown>) => [...queryKeys.liveMeetings.all, 'recordings', params] as const,
+    zoomStatus: () => [...queryKeys.liveMeetings.all, 'zoom-status'] as const,
+  },
   notifications: {
     all: ['notifications'] as const,
     mine: (limit: number) => [...queryKeys.notifications.all, 'mine', limit] as const,

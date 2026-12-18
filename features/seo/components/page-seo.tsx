@@ -186,7 +186,7 @@ export function PageSeoManager() {
                 onClick={() => setSelected(id)}
                 className={cn(
                   'rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors',
-                  selected === id ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-ink-muted hover:text-ink'
+                  selected === id ? 'bg-primary text-primary-fg' : 'bg-surface-2 text-ink-muted hover:text-ink'
                 )}
               >
                 {PAGE_LABELS[id]}

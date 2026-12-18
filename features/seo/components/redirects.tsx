@@ -356,7 +356,7 @@ function RedirectFormDialog({ open, redirect, onClose }: { open: boolean; redire
             <button type="button" onClick={handleClose} disabled={pending} className="rounded-md px-3 py-1.5 text-sm font-medium text-ink-muted hover:bg-surface-2 disabled:opacity-60">
               Cancel
             </button>
-            <button type="submit" form="redirect-form" disabled={pending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60">
+            <button type="submit" form="redirect-form" disabled={pending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-hover disabled:opacity-60">
               {pending ? 'Saving…' : isEdit ? 'Save changes' : 'Create redirect'}
             </button>
           </div>
@@ -410,7 +410,7 @@ function RedirectFormDialog({ open, redirect, onClose }: { open: boolean; redire
             <button type="button" onClick={() => setConfirming(false)} disabled={pending} className="rounded-md px-3 py-1.5 text-sm font-medium text-ink-muted hover:bg-surface-2 disabled:opacity-60">
               Go back
             </button>
-            <button type="button" onClick={confirm} disabled={pending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60">
+            <button type="button" onClick={confirm} disabled={pending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-hover disabled:opacity-60">
               {pending ? 'Saving…' : isEdit ? 'Save changes' : 'Create redirect'}
             </button>
           </div>

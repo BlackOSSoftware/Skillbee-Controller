@@ -22,6 +22,18 @@ export interface LiveSession {
   endsAt?: string;
   timezone?: string;
   instructions?: string;
+  /** Day-wise scheduling (live courses) */
+  dayNumber?: number | null;
+  durationMinutes?: number | null;
+  joinWindowMinutes?: number | null;
+  instructorId?: string | null;
+  /** Zoom-managed fields (read-only in the editor — set by the backend) */
+  zoomMeetingId?: string | null;
+  zoomJoinUrl?: string | null;
+  zoomStartUrl?: string | null;
+  zoomMeetingStatus?: 'none' | 'scheduled' | 'creating' | 'ready' | 'live' | 'ended' | 'cancelled' | 'failed';
+  recordingStatus?: 'not_started' | 'processing' | 'available' | 'failed';
+  recordingAvailableAt?: string | null;
 }
 
 /**

@@ -1,0 +1,17 @@
+{
+  "name": "SkillBee Admin",
+  "short_name": "SkillBee Admin",
+  "description": "SkillBee admin console",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#8DB9F0",
+  "icons": [
+    {
+      "src": "/brand/skillbee-mark.webp",
+      "sizes": "any",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}

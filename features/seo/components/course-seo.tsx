@@ -302,7 +302,7 @@ export function CourseSeoManager() {
             <button type="button" onClick={() => setSlugConfirm(false)} disabled={update.isPending} className="rounded-md px-3 py-1.5 text-sm font-medium text-ink-muted hover:bg-surface-2 disabled:opacity-60">
               Cancel
             </button>
-            <button type="button" onClick={doSave} disabled={update.isPending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60">
+            <button type="button" onClick={doSave} disabled={update.isPending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-hover disabled:opacity-60">
               {update.isPending ? 'Saving…' : 'Change slug & save'}
             </button>
           </div>

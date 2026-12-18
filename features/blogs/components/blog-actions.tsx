@@ -60,7 +60,7 @@ export function BlogStatusDialog({
             type="button"
             onClick={confirm}
             disabled={update.isPending}
-            className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+            className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-hover disabled:opacity-60"
           >
             {update.isPending ? 'Saving…' : label}
           </button>
@@ -230,7 +230,7 @@ export function BlogSeoDialog({ blog, onClose }: { blog: BlogLike; onClose: () =
           <button type="button" onClick={onClose} disabled={update.isPending} className="rounded-md px-3 py-1.5 text-sm font-medium text-ink-muted hover:bg-surface-2 disabled:opacity-60">
             Cancel
           </button>
-          <button type="submit" form="blog-seo-form" disabled={update.isPending || seoQuery.isPending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60">
+          <button type="submit" form="blog-seo-form" disabled={update.isPending || seoQuery.isPending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-hover disabled:opacity-60">
             {update.isPending ? 'Saving…' : 'Save SEO'}
           </button>
         </div>
@@ -374,7 +374,7 @@ export function CategoryCreateDialog({ open, onClose, onDone }: { open: boolean;
           <button type="button" onClick={onClose} disabled={create.isPending} className="rounded-md px-3 py-1.5 text-sm font-medium text-ink-muted hover:bg-surface-2 disabled:opacity-60">
             Cancel
           </button>
-          <button type="submit" form="blog-category-form" disabled={create.isPending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60">
+          <button type="submit" form="blog-category-form" disabled={create.isPending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-hover disabled:opacity-60">
             {create.isPending ? 'Creating…' : 'Create category'}
           </button>
         </div>
