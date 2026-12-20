@@ -105,7 +105,8 @@ function ConversationListItem({
   onSelect: () => void;
 }) {
   const other = conv.student;
-  const unread = conv.unreadForViewer ?? (scope === 'instructor' ? conv.unread.instructor : conv.unread.support);
+  const unreadCount = conv.unreadForViewer ?? (scope === 'instructor' ? conv.unread.instructor : conv.unread.support);
+  const unread = unreadCount > 0 && !selected;
   const kindLabel =
     conv.kind === 'student_instructor' ? 'Instructor chat' : conv.kind === 'general' ? 'General chat' : 'Support chat';
 
@@ -114,27 +115,42 @@ function ConversationListItem({
       type="button"
       onClick={onSelect}
       className={cn(
-        'flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition-colors',
-        selected ? 'border-primary/40 bg-primary/5' : 'border-transparent hover:border-line hover:bg-surface-2'
+        'relative flex w-full items-center gap-3 overflow-hidden rounded-xl border px-3 py-3 text-left transition-all duration-200',
+        selected
+          ? 'border-primary/40 bg-primary/5'
+          : unread
+            ? 'border-primary/25 bg-primary/[0.07] hover:bg-primary/10'
+            : 'border-transparent hover:border-line hover:bg-surface-2'
       )}
     >
-      <Avatar user={other} />
+      {unread ? <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-primary" aria-hidden /> : null}
+      <span className="relative shrink-0">
+        <Avatar user={other} />
+        {unread ? (
+          <span className="pointer-events-none absolute -right-0.5 -top-0.5 flex size-3.5" aria-hidden>
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
+            <span className="relative inline-flex size-3.5 rounded-full border-2 border-surface bg-primary" />
+          </span>
+        ) : null}
+      </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <p className="truncate text-sm font-semibold text-ink">{displayName(other)}</p>
-          {unread > 0 ? (
-            <span className="ml-auto flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-fg">
-              {unread > 99 ? '99+' : unread}
+          <p className={cn('truncate text-sm text-ink', unread ? 'font-bold' : 'font-semibold')}>{displayName(other)}</p>
+          {unread ? (
+            <span className="ml-auto flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-fg shadow-sm shadow-primary/30">
+              {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           ) : null}
         </div>
         <p className="truncate text-xs text-ink-muted">{conv.course?.title ?? (conv.kind === 'general' ? 'General support' : 'Course')}</p>
         <div className="mt-0.5 flex items-center gap-1.5">
-          <p className="min-w-0 flex-1 truncate text-xs text-ink-subtle">
+          <p className={cn('min-w-0 flex-1 truncate text-xs', unread ? 'font-medium text-ink' : 'text-ink-subtle')}>
             <span className="font-medium">{kindLabel}:</span> {conv.lastMessagePreview || 'No messages yet'}
           </p>
           {conv.lastMessageAt ? (
-            <span className="shrink-0 text-[10px] text-ink-subtle">{formatListTime(conv.lastMessageAt)}</span>
+            <span className={cn('shrink-0 text-[10px]', unread ? 'font-semibold text-primary' : 'text-ink-subtle')}>
+              {formatListTime(conv.lastMessageAt)}
+            </span>
           ) : null}
         </div>
       </div>
