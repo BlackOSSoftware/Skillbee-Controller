@@ -1,9 +1,34 @@
 import type { Pagination } from './api';
 import type { AuthUser, UserStatus } from './auth';
 
+export interface LoginHistoryEntry {
+  ip: string;
+  userAgent?: string | null;
+  at: string;
+}
+
+export interface SharedIpPeer {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface UserIpInsights {
+  lastLoginIp: string | null;
+  sharedIpUserCount: number;
+  sharedIpUsers: SharedIpPeer[];
+  isSharedIp: boolean;
+  distinctIpCount: number;
+  isMultiIp: boolean;
+  recentIps: LoginHistoryEntry[];
+}
+
 export type AdminUser = AuthUser & {
   phoneVerified?: boolean;
   profile?: Record<string, unknown>;
+  lastLoginIp?: string | null;
+  loginHistory?: LoginHistoryEntry[];
+  ipInsights?: UserIpInsights;
 };
 
 export interface UsersListResponse {

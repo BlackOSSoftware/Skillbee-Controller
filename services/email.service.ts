@@ -47,3 +47,23 @@ export const emailLogsService = {
     return res.data.data;
   },
 };
+
+export interface SendDirectEmailInput {
+  to: string;
+  recipientName?: string;
+  subject: string;
+  message: string;
+  contextType?: 'enquiry' | 'course_application' | 'instructor_application' | 'general';
+  contextId?: string;
+}
+
+export const directEmailService = {
+  /** POST /admin/email/send — sends a branded direct email from the admin panel. */
+  async send(input: SendDirectEmailInput): Promise<{ queued?: boolean; sent?: boolean; status?: string }> {
+    const res = await apiClient.post<ApiEnvelope<{ queued?: boolean; sent?: boolean; status?: string }>>(
+      '/admin/email/send',
+      input
+    );
+    return res.data.data;
+  },
+};

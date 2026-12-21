@@ -15,6 +15,11 @@ import { normalizeApiError } from '@/lib/api-error';
 import { useToast } from '@/providers/toast-provider';
 import { formatDateTime } from '@/features/assignments/display';
 import { useCoursesList } from '@/features/courses/hooks';
+import {
+  buildEnquiryEmailTemplates,
+  OutreachActionButtons,
+  QuickEmailDialog,
+} from '@/components/outreach/quick-email-dialog';
 import { liveApplicationsService } from '@/services/live-applications.service';
 import {
   APPLICATION_TYPE_LABEL,
@@ -232,6 +237,7 @@ export function CourseApplications({ applicationType }: { applicationType?: Appl
   const [followUp, setFollowUp] = useState<'' | 'due' | 'scheduled' | 'none'>('');
   const [sort, setSort] = useState<'newest' | 'followup'>('newest');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [emailTarget, setEmailTarget] = useState<LiveCourseApplication | null>(null);
   const debouncedSearch = useDebouncedValue(search.trim(), 400);
 
   const courseOptions = useCourseOptions(applicationType);
@@ -487,11 +493,19 @@ export function CourseApplications({ applicationType }: { applicationType?: Appl
                       <td className="hidden px-3 py-3 text-xs text-ink-muted lg:table-cell">
                         {a.createdAt ? formatDate(a.createdAt) : '—'}
                       </td>
-                      <td className="py-3 pl-3 pr-4 text-right sm:pr-5">
-                        <Button variant="secondary" size="sm" onClick={() => setSelectedId(a.id)}>
-                          <Eye className="size-4" aria-hidden />
-                          View
-                        </Button>
+                      <td className="whitespace-nowrap py-3 pl-3 pr-4 text-right sm:pr-5">
+                        <div className="inline-flex items-center gap-1.5">
+                          <OutreachActionButtons
+                            name={a.name}
+                            phone={a.whatsappNumber}
+                            whatsappText={`Hi ${a.name}, thank you for applying for "${courseTitle(a)}" at SkillBee (${a.applicationReference}). Our team is here to assist you!`}
+                            onEmail={() => setEmailTarget(a)}
+                          />
+                          <Button variant="secondary" size="sm" onClick={() => setSelectedId(a.id)}>
+                            <Eye className="size-4" aria-hidden />
+                            View
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -659,6 +673,26 @@ export function CourseApplications({ applicationType }: { applicationType?: Appl
           </div>
         )}
       </Dialog>
+
+      {emailTarget ? (
+        <QuickEmailDialog
+          recipient={{
+            name: emailTarget.name,
+            email: emailTarget.email,
+            phone: emailTarget.whatsappNumber,
+            reference: emailTarget.applicationReference,
+            topic: courseTitle(emailTarget),
+            contextType: 'course_application',
+            contextId: emailTarget.id,
+          }}
+          templates={buildEnquiryEmailTemplates({
+            name: emailTarget.name,
+            topic: courseTitle(emailTarget),
+            reference: emailTarget.applicationReference,
+          })}
+          onClose={() => setEmailTarget(null)}
+        />
+      ) : null}
     </div>
   );
 }

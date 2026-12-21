@@ -26,6 +26,11 @@ import { ApplicationStatusBadge, APPLICATION_STATUS_LABEL, APPLICATION_STATUSES,
 import { APPLICATION_STATUSES as STAT_KEYS, useApplicationList, useApplicationStats, type ApplicationStatKey } from '../hooks';
 import { ApplicationDeleteDialog, ApplicationStatusDialog } from './application-actions';
 import { ApplicationDrawer } from './application-drawer';
+import {
+  buildInstructorEmailTemplates,
+  OutreachActionButtons,
+  QuickEmailDialog,
+} from '@/components/outreach/quick-email-dialog';
 
 const PAGE_SIZES = [10, 20, 50];
 
@@ -78,6 +83,7 @@ export function ApplicationsManagement() {
   const [viewing, setViewing] = useState<InstructorApplication | null>(null);
   const [statusDialog, setStatusDialog] = useState<{ application: InstructorApplication; target: InstructorAppStatus } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<InstructorApplication | null>(null);
+  const [emailTarget, setEmailTarget] = useState<InstructorApplication | null>(null);
 
   const debounced = useDebouncedValue(search.trim(), 350);
   const params: InstructorApplicationListParams = {
@@ -308,8 +314,16 @@ export function ApplicationsManagement() {
                             {formatDate(a.createdAt)}
                             <span className="block text-[11px] text-ink-subtle">{formatRelative(a.createdAt)}</span>
                           </td>
-                          <td className="w-px py-3 pl-3 pr-5 text-right">
-                            <ActionMenu label={`Actions for ${a.fullName}`} items={menu(a)} />
+                          <td className="w-px whitespace-nowrap py-3 pl-3 pr-5 text-right">
+                            <div className="inline-flex items-center gap-1.5">
+                              <OutreachActionButtons
+                                name={a.fullName}
+                                phone={a.phone}
+                                whatsappText={`Hi ${a.fullName}, thank you for applying as an instructor for "${a.expertSubject}" at SkillBee. Our academic team would like to connect with you!`}
+                                onEmail={() => setEmailTarget(a)}
+                              />
+                              <ActionMenu label={`Actions for ${a.fullName}`} items={menu(a)} />
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -343,7 +357,15 @@ export function ApplicationsManagement() {
                           <span>{formatDate(a.createdAt)}</span>
                         </span>
                       </button>
-                      <ActionMenu label={`Actions for ${a.fullName}`} items={menu(a)} />
+                      <div className="flex shrink-0 items-center gap-1">
+                        <OutreachActionButtons
+                          name={a.fullName}
+                          phone={a.phone}
+                          whatsappText={`Hi ${a.fullName}, thank you for applying as an instructor for "${a.expertSubject}" at SkillBee. Our academic team would like to connect with you!`}
+                          onEmail={() => setEmailTarget(a)}
+                        />
+                        <ActionMenu label={`Actions for ${a.fullName}`} items={menu(a)} />
+                      </div>
                     </li>
                   ))}
             </ul>
@@ -371,6 +393,24 @@ export function ApplicationsManagement() {
         />
       ) : null}
       {deleteTarget ? <ApplicationDeleteDialog application={deleteTarget} onClose={() => setDeleteTarget(null)} onDone={() => setViewing(null)} /> : null}
+      {emailTarget ? (
+        <QuickEmailDialog
+          recipient={{
+            name: emailTarget.fullName,
+            email: emailTarget.email,
+            phone: emailTarget.phone,
+            topic: emailTarget.expertSubject,
+            contextType: 'instructor_application',
+            contextId: emailTarget.id,
+          }}
+          templates={buildInstructorEmailTemplates({
+            name: emailTarget.fullName,
+            subject: emailTarget.expertSubject,
+            level: emailTarget.expertiseLevel,
+          })}
+          onClose={() => setEmailTarget(null)}
+        />
+      ) : null}
     </>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { BadgeCheck, CircleDashed, Pencil } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, CircleDashed, Globe, Pencil, Shuffle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -114,12 +114,80 @@ export function UserDetailsDialog({ userId, onClose, onEdit }: UserDetailsDialog
             <Row label="Last login">
               {user.lastLogin ? `${formatDate(user.lastLogin)} (${formatRelative(user.lastLogin)})` : 'Never'}
             </Row>
+            <Row label="Last login IP">
+              {user.ipInsights?.lastLoginIp || user.lastLoginIp ? (
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs text-ink">
+                  <Globe className="size-3.5 text-ink-subtle" aria-hidden />
+                  {user.ipInsights?.lastLoginIp || user.lastLoginIp}
+                </span>
+              ) : (
+                '—'
+              )}
+            </Row>
             <Row label="Registered">{formatDate(user.createdAt)}</Row>
             <Row label="Last updated">{formatDate(user.updatedAt)}</Row>
             <Row label="User ID">
               <code className="font-mono text-xs text-ink-muted">{user.id}</code>
             </Row>
           </dl>
+
+          {/* IP Security Alerts & Recent Login IPs */}
+          {user.ipInsights && (user.ipInsights.isSharedIp || user.ipInsights.isMultiIp || user.ipInsights.recentIps.length > 0) ? (
+            <div className="mt-5 space-y-3 border-t border-line pt-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
+                IP activity &amp; security
+              </h3>
+
+              {user.ipInsights.isSharedIp ? (
+                <div className="rounded-lg border border-danger/30 bg-danger/10 p-3 text-xs text-ink">
+                  <p className="flex items-center gap-1.5 font-semibold text-danger">
+                    <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
+                    Shared IP detected ({user.ipInsights.sharedIpUserCount + 1} accounts on{' '}
+                    <span className="font-mono">{user.ipInsights.lastLoginIp}</span>)
+                  </p>
+                  <p className="mt-1 text-ink-muted">Other accounts logging in from this same IP:</p>
+                  <ul className="mt-1.5 space-y-1">
+                    {user.ipInsights.sharedIpUsers.map((peer) => (
+                      <li key={peer.id} className="flex items-center justify-between gap-2 text-ink">
+                        <span className="truncate font-medium">{peer.name}</span>
+                        <span className="truncate text-ink-muted">{peer.email}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {user.ipInsights.isMultiIp ? (
+                <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-ink">
+                  <p className="flex items-center gap-1.5 font-semibold text-warning">
+                    <Shuffle className="size-3.5 shrink-0" aria-hidden />
+                    Multiple IPs detected ({user.ipInsights.distinctIpCount} different IPs in recent logins)
+                  </p>
+                  <p className="mt-1 text-ink-muted">
+                    This user has been logging in repeatedly from different IP addresses.
+                  </p>
+                </div>
+              ) : null}
+
+              {user.ipInsights.recentIps.length > 0 ? (
+                <div className="rounded-lg border border-line bg-surface-2/40 p-3">
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">
+                    Recent login IPs
+                  </p>
+                  <ul className="divide-y divide-line/70 text-xs">
+                    {user.ipInsights.recentIps.slice(0, 6).map((entry, idx) => (
+                      <li key={`${entry.ip}-${entry.at}-${idx}`} className="flex items-center justify-between gap-3 py-1.5">
+                        <span className="font-mono text-ink">{entry.ip}</span>
+                        <span className="text-ink-subtle" title={formatDate(entry.at)}>
+                          {formatRelative(entry.at)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </>
       ) : null}
     </Dialog>

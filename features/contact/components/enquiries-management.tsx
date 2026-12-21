@@ -19,6 +19,11 @@ import { ENQUIRY_STAT_KEYS, useEnquiryList, useEnquiryStats, type EnquiryStatKey
 import { EnquiryDrawer } from './enquiry-drawer';
 import { EnquiryStatusDialog } from './enquiry-actions';
 import { CourseApplications } from './course-applications';
+import {
+  buildEnquiryEmailTemplates,
+  OutreachActionButtons,
+  QuickEmailDialog,
+} from '@/components/outreach/quick-email-dialog';
 import type { ApplicationType } from '@/types/live-applications';
 
 const PAGE_SIZES = [10, 20, 50];
@@ -114,6 +119,7 @@ export function EnquiriesManagement() {
   const [limit, setLimit] = useState(20);
   const [viewing, setViewing] = useState<ContactEnquiry | null>(null);
   const [statusDialog, setStatusDialog] = useState<{ enquiry: ContactEnquiry; target: SupportStatus } | null>(null);
+  const [emailTarget, setEmailTarget] = useState<ContactEnquiry | null>(null);
 
   const debounced = useDebouncedValue(search.trim(), 350);
   const params: EnquiryListParams = {
@@ -337,6 +343,7 @@ export function EnquiriesManagement() {
                           <td className="w-px whitespace-nowrap px-3 py-3.5">
                             <p className="font-medium text-ink">{e.name}</p>
                             <p className="text-xs text-ink-muted">{e.email}</p>
+                            {e.phone ? <p className="text-xs text-ink-subtle">{e.phone}</p> : null}
                             {e.duplicateCount ? (
                               <span className="mt-1 inline-block" title="Same visitor submitted multiple enquiries in this category">
                                 <Badge tone="warning">Repeat ×{e.duplicateCount + 1}</Badge>
@@ -362,8 +369,16 @@ export function EnquiriesManagement() {
                             {formatDate(e.createdAt)}
                             <span className="block text-[11px] text-ink-subtle">{formatRelative(e.lastActivityAt)}</span>
                           </td>
-                          <td className="w-px py-3 pl-3 pr-5 text-right">
-                            <ActionMenu label={`Actions for enquiry ${e.referenceNumber}`} items={menu(e)} />
+                          <td className="w-px whitespace-nowrap py-3 pl-3 pr-5 text-right">
+                            <div className="inline-flex items-center gap-1.5">
+                              <OutreachActionButtons
+                                name={e.name}
+                                phone={e.phone}
+                                whatsappText={`Hi ${e.name}, thank you for contacting SkillBee regarding "${e.subject}" (${e.referenceNumber}). How can we help you today?`}
+                                onEmail={() => setEmailTarget(e)}
+                              />
+                              <ActionMenu label={`Actions for enquiry ${e.referenceNumber}`} items={menu(e)} />
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -404,7 +419,15 @@ export function EnquiriesManagement() {
                           {ENQUIRY_CATEGORY_LABEL[e.category] ?? e.category} · {formatDate(e.createdAt)}
                         </span>
                       </button>
-                      <ActionMenu label={`Actions for enquiry ${e.referenceNumber}`} items={menu(e)} />
+                      <div className="flex shrink-0 items-center gap-1">
+                        <OutreachActionButtons
+                          name={e.name}
+                          phone={e.phone}
+                          whatsappText={`Hi ${e.name}, thank you for contacting SkillBee regarding "${e.subject}" (${e.referenceNumber}). How can we help you today?`}
+                          onEmail={() => setEmailTarget(e)}
+                        />
+                        <ActionMenu label={`Actions for enquiry ${e.referenceNumber}`} items={menu(e)} />
+                      </div>
                     </li>
                   ))}
             </ul>
@@ -424,6 +447,25 @@ export function EnquiriesManagement() {
 
       {viewing ? <EnquiryDrawer key={viewing.id} seed={viewing} onClose={() => setViewing(null)} /> : null}
       {statusDialog ? <EnquiryStatusDialog enquiry={statusDialog.enquiry} target={statusDialog.target} onClose={() => setStatusDialog(null)} /> : null}
+      {emailTarget ? (
+        <QuickEmailDialog
+          recipient={{
+            name: emailTarget.name,
+            email: emailTarget.email,
+            phone: emailTarget.phone,
+            reference: emailTarget.referenceNumber,
+            topic: emailTarget.subject,
+            contextType: 'enquiry',
+            contextId: emailTarget.id,
+          }}
+          templates={buildEnquiryEmailTemplates({
+            name: emailTarget.name,
+            topic: emailTarget.subject,
+            reference: emailTarget.referenceNumber,
+          })}
+          onClose={() => setEmailTarget(null)}
+        />
+      ) : null}
     </>
   );
 }

@@ -9,6 +9,7 @@ import type { InstructorApplicationListParams } from '@/types/instructor-applica
 import type { LiveApplicationListParams } from '@/types/live-applications';
 import type { BlogListParams } from '@/types/blogs';
 import type { FaqListParams } from '@/types/faqs';
+import type { QuotationListParams } from '@/types/quotations';
 import type { CourseVideoListParams, MediaImageListParams, MediaListParams } from '@/types/media';
 import type { SubscriberListParams, CampaignListParams } from '@/types/newsletter';
 import type { AttemptListParams, BankListParams, QuizListParams } from '@/types/quizzes';
@@ -324,5 +325,17 @@ export const queryKeys = {
       lists: () => [...queryKeys.notifications.all, 'admin', 'list'] as const,
       list: (params: AdminNotificationListParams) => [...queryKeys.notifications.admin.lists(), params] as const,
     },
+  },
+  quotations: {
+    all: ['quotations'] as const,
+    lists: () => [...queryKeys.quotations.all, 'list'] as const,
+    list: (params: QuotationListParams) => [...queryKeys.quotations.lists(), params] as const,
+    detail: (id: string) => [...queryKeys.quotations.all, 'detail', id] as const,
+    stats: () => [...queryKeys.quotations.all, 'stats'] as const,
+    defaults: () => [...queryKeys.quotations.all, 'defaults'] as const,
+    courses: () => [...queryKeys.quotations.all, 'courses'] as const,
+    taxes: () => [...queryKeys.quotations.all, 'taxes'] as const,
+    customers: (search: string) => [...queryKeys.quotations.all, 'customers', search] as const,
+    emailDefaults: (id: string, kind: string) => [...queryKeys.quotations.all, 'email-defaults', id, kind] as const,
   },
 } as const;

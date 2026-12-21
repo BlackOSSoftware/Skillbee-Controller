@@ -1,6 +1,19 @@
 'use client';
 
-import { ArrowDown, ArrowUp, ArrowUpDown, CircleCheck, CircleSlash, Eye, Pencil, Trash2, UserX } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  CircleCheck,
+  CircleSlash,
+  Eye,
+  Globe,
+  Pencil,
+  Shuffle,
+  Trash2,
+  UserX,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { ActionMenu, type MenuItem } from '@/components/ui/menu';
@@ -63,6 +76,50 @@ function RoleBadge({ user }: { user: AdminUser }) {
   );
 }
 
+function IpSecurityCell({ user }: { user: AdminUser }) {
+  const insights = user.ipInsights;
+  const ip = insights?.lastLoginIp || user.lastLoginIp || null;
+  if (!ip) {
+    return <span className="text-xs text-ink-subtle">—</span>;
+  }
+
+  const sharedNames = (insights?.sharedIpUsers ?? []).map((p) => `${p.name} (${p.email})`).join(', ');
+  const sharedTitle = insights?.isSharedIp
+    ? `Multiple accounts logged in from ${ip}. Also used by: ${sharedNames}${
+        (insights.sharedIpUserCount ?? 0) > (insights.sharedIpUsers?.length ?? 0) ? '…' : ''
+      }`
+    : undefined;
+
+  const multiTitle = insights?.isMultiIp
+    ? `This user logged in from ${insights.distinctIpCount} different IPs recently`
+    : undefined;
+
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <span className="inline-flex items-center gap-1 font-mono text-xs text-ink-muted">
+        <Globe className="size-3 shrink-0 text-ink-subtle" aria-hidden />
+        {ip}
+      </span>
+      {insights?.isSharedIp ? (
+        <span title={sharedTitle}>
+          <Badge tone="danger">
+            <AlertTriangle className="mr-1 size-3" aria-hidden />
+            Shared IP · {insights.sharedIpUserCount + 1} users
+          </Badge>
+        </span>
+      ) : null}
+      {insights?.isMultiIp ? (
+        <span title={multiTitle}>
+          <Badge tone="warning">
+            <Shuffle className="mr-1 size-3" aria-hidden />
+            Multi-IP · {insights.distinctIpCount} IPs
+          </Badge>
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 function SortHeader({ label, sortKey, sort, onSort, className }: { label: string; sortKey: SortKey; sort: SortState; onSort: (k: SortKey) => void; className?: string }) {
   const active = sort.key === sortKey;
   const Icon = !active ? ArrowUpDown : sort.direction === 'asc' ? ArrowUp : ArrowDown;
@@ -87,7 +144,7 @@ function SkeletonRows() {
               <Skeleton className="h-4 w-32" />
             </div>
           </td>
-          {Array.from({ length: 5 }).map((__, j) => (
+          {Array.from({ length: 6 }).map((__, j) => (
             <td key={j} className="px-4 py-3">
               <Skeleton className="h-4 w-24" />
             </td>
@@ -123,6 +180,7 @@ export function UsersTable({ users, loading, dimmed, sort, onSort, onAction }: U
               <SortHeader label="User" sortKey="name" sort={sort} onSort={onSort} />
               <SortHeader label="Email" sortKey="email" sort={sort} onSort={onSort} />
               <th scope="col" className="px-4 py-3">Phone</th>
+              <th scope="col" className="px-4 py-3">Login IP</th>
               <SortHeader label="Assigned role" sortKey="role" sort={sort} onSort={onSort} />
               <SortHeader label="Status" sortKey="status" sort={sort} onSort={onSort} />
               <SortHeader label="Registered" sortKey="createdAt" sort={sort} onSort={onSort} />
@@ -140,6 +198,9 @@ export function UsersTable({ users, loading, dimmed, sort, onSort, onAction }: U
                   <td className="max-w-56 px-4 py-3">{nameCell(u)}</td>
                   <td className="max-w-56 truncate px-4 py-3 text-ink-muted">{u.email}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-ink-muted">{u.phone || '—'}</td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    <IpSecurityCell user={u} />
+                  </td>
                   <td className="px-4 py-3">
                     <RoleBadge user={u} />
                   </td>
@@ -177,6 +238,11 @@ export function UsersTable({ users, loading, dimmed, sort, onSort, onAction }: U
                 </div>
                 <p className="mt-2 truncate text-xs text-ink-muted">{u.email}</p>
                 {u.phone ? <p className="text-xs text-ink-muted">{u.phone}</p> : null}
+                {u.lastLoginIp || u.ipInsights?.lastLoginIp ? (
+                  <div className="mt-1.5">
+                    <IpSecurityCell user={u} />
+                  </div>
+                ) : null}
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <RoleBadge user={u} />
                   <UserStatusBadge status={u.status} />
