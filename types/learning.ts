@@ -66,6 +66,42 @@ export interface LearningAttachment {
   visibility: 'enrolled' | 'preview' | 'instructor_only';
 }
 
+/** GET /learning/lessons/:id/live-session → data. Join URL is present only while joining is allowed. */
+export interface LearnerLiveSession {
+  lessonId: string;
+  courseId: string;
+  title: string;
+  dayNumber: number | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  timezone: string;
+  durationMinutes: number | null;
+  instructions: string;
+  meetingProvider: string;
+  state: 'scheduled' | 'preparing' | 'joinable' | 'live' | 'ended' | 'cancelled' | 'failed';
+  joinOpensAt: string | null;
+  joinClosesAt: string | null;
+  canJoin: boolean;
+  joinUrl: string | null;
+  meetingId: string | null;
+  recording: {
+    status: string;
+    availableAt: string | null;
+    recordingId: string | null;
+  };
+}
+
+/** GET /learning/live-recordings/:id/playback → data. */
+export interface RecordingPlayback {
+  recordingId: string;
+  lessonId: string;
+  title: string;
+  playbackUrl: string;
+  expiresNote: string;
+  durationSeconds: number;
+  fileType: string;
+}
+
 /** GET /student/my-courses → data.courses[]. */
 export interface MyCourse {
   enrollmentId: string;

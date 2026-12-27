@@ -38,6 +38,16 @@ export const authService = {
     return res.data.data.user;
   },
 
+  async forgotPassword(email: string): Promise<{ message: string }> {
+    const res = await apiClient.post<ApiEnvelope<{ message: string }>>('/auth/forgot-password', { email });
+    return res.data.data;
+  },
+
+  async resetPassword(input: { token: string; password: string }): Promise<{ message: string }> {
+    const res = await apiClient.post<ApiEnvelope<{ message: string }>>('/auth/reset-password', input);
+    return res.data.data;
+  },
+
   async logout(): Promise<void> {
     try {
       await apiClient.post('/auth/logout', { refreshToken: tokenStore.getRefresh() });

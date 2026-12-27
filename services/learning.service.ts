@@ -2,7 +2,7 @@ import { apiClient } from '@/lib/api-client';
 import { fetchDownload, type DownloadedFile } from '@/lib/download';
 import { env } from '@/lib/env';
 import type { ApiEnvelope } from '@/types/api';
-import type { LearningAttachment, LearningCurriculum, LearningLesson, MyCourse, PlaybackAuthorization } from '@/types/learning';
+import type { LearningAttachment, LearningCurriculum, LearningLesson, LearnerLiveSession, MyCourse, PlaybackAuthorization, RecordingPlayback } from '@/types/learning';
 
 /** Enrolled-learner (and authorized staff) curriculum and lesson payloads. */
 export const learningService = {
@@ -18,6 +18,16 @@ export const learningService = {
 
   async lesson(lessonId: string): Promise<LearningLesson> {
     const res = await apiClient.get<ApiEnvelope<LearningLesson>>(`/learning/lessons/${lessonId}`);
+    return res.data.data;
+  },
+
+  async liveSession(lessonId: string): Promise<LearnerLiveSession> {
+    const res = await apiClient.get<ApiEnvelope<LearnerLiveSession>>(`/learning/lessons/${lessonId}/live-session`);
+    return res.data.data;
+  },
+
+  async recordingPlayback(recordingId: string): Promise<RecordingPlayback> {
+    const res = await apiClient.get<ApiEnvelope<RecordingPlayback>>(`/learning/live-recordings/${recordingId}/playback`);
     return res.data.data;
   },
 

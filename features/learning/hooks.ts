@@ -22,6 +22,19 @@ export function useLearningLesson(lessonId: string | null) {
   });
 }
 
+export function useLearnerLiveSession(lessonId: string | null) {
+  return useQuery({
+    queryKey: queryKeys.learning.liveSession(lessonId ?? ''),
+    queryFn: () => learningService.liveSession(lessonId as string),
+    enabled: Boolean(lessonId),
+    refetchInterval: 30_000,
+  });
+}
+
+export function useLearnerRecordingPlayback() {
+  return useMutation({ mutationFn: (recordingId: string) => learningService.recordingPlayback(recordingId) });
+}
+
 export function useLearningAttachments(lessonId: string, enabled: boolean) {
   return useQuery({ queryKey: queryKeys.learning.attachments(lessonId), queryFn: () => learningService.attachments(lessonId), enabled, staleTime: 60_000 });
 }

@@ -145,6 +145,56 @@ function CourseAnalyticsSection() {
               />
             </div>
           </div>
+
+          {a.liveReport ? (
+            <div className="space-y-3 rounded-lg border border-line/60 bg-surface-2/30 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">Live class report</p>
+                <p className="text-xs text-ink-muted">
+                  {a.liveReport.recordingsAvailable}/{a.liveReport.sessionCount} recordings available
+                </p>
+              </div>
+              {a.liveReport.sessions.map((session) => (
+                <div key={session.lessonId} className="rounded-lg border border-line/70 bg-surface p-3">
+                  <p className="text-sm font-medium text-ink">
+                    {session.dayNumber ? `Day ${session.dayNumber} — ` : ''}
+                    {session.title}
+                  </p>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    Recording {session.recordingStatus.replace(/_/g, ' ')} · Joined {session.joinedCount} · Did not join {session.absentCount}
+                  </p>
+                  <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <p className="text-xs font-semibold text-ink">Joined</p>
+                      {session.joined.length ? (
+                        <ul className="mt-1 space-y-1 text-xs text-ink-muted">
+                          {session.joined.map((person, index) => (
+                            <li key={`${session.lessonId}-joined-${index}`}>
+                              {person.name || 'Guest'} · {person.email || 'No email from Teams'}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-1 text-xs text-ink-subtle">No one joined.</p>
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-ink">Did not join</p>
+                      {session.absent.length ? (
+                        <ul className="mt-1 space-y-1 text-xs text-ink-muted">
+                          {session.absent.map((person) => (
+                            <li key={person.studentId || person.email}>{person.name} · {person.email || 'No email'}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-1 text-xs text-ink-subtle">Every enrolled student joined.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </Card>

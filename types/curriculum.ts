@@ -27,10 +27,11 @@ export interface LiveSession {
   durationMinutes?: number | null;
   joinWindowMinutes?: number | null;
   instructorId?: string | null;
-  /** Zoom-managed fields (read-only in the editor — set by the backend) */
-  zoomMeetingId?: string | null;
-  zoomJoinUrl?: string | null;
-  zoomStartUrl?: string | null;
+  /** Teams-managed fields (read-only in the editor — set by the backend) */
+  meetingId?: string | null;
+  meetingJoinUrl?: string | null;
+  hostMeetingUrl?: string | null;
+  meetingStatus?: 'none' | 'scheduled' | 'creating' | 'ready' | 'live' | 'ended' | 'cancelled' | 'failed';
   zoomMeetingStatus?: 'none' | 'scheduled' | 'creating' | 'ready' | 'live' | 'ended' | 'cancelled' | 'failed';
   recordingStatus?: 'not_started' | 'processing' | 'available' | 'failed';
   recordingAvailableAt?: string | null;

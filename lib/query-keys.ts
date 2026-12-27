@@ -295,6 +295,7 @@ export const queryKeys = {
     myCourses: () => [...queryKeys.learning.all, 'my-courses'] as const,
     curriculum: (courseId: string) => [...queryKeys.learning.all, 'curriculum', courseId] as const,
     lesson: (id: string) => [...queryKeys.learning.all, 'lesson', id] as const,
+    liveSession: (id: string) => [...queryKeys.learning.lesson(id), 'live-session'] as const,
     attachments: (id: string) => [...queryKeys.learning.lesson(id), 'attachments'] as const,
   },
   media: {
@@ -316,7 +317,7 @@ export const queryKeys = {
     session: (lessonId: string) => [...queryKeys.liveMeetings.all, 'session', lessonId] as const,
     attendance: (lessonId: string) => [...queryKeys.liveMeetings.all, 'attendance', lessonId] as const,
     recordings: (params: Record<string, unknown>) => [...queryKeys.liveMeetings.all, 'recordings', params] as const,
-    zoomStatus: () => [...queryKeys.liveMeetings.all, 'zoom-status'] as const,
+    teamsStatus: () => [...queryKeys.liveMeetings.all, 'teams-status'] as const,
   },
   notifications: {
     all: ['notifications'] as const,

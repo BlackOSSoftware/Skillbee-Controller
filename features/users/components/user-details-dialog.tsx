@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, BadgeCheck, CircleDashed, Globe, Pencil, Shuffle } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, CircleDashed, Globe, Pencil, ShieldCheck, Shuffle, Smartphone } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,20 @@ function Verified({ ok }: { ok: boolean | undefined }) {
       <CircleDashed className="size-3.5" aria-hidden /> Not verified
     </span>
   );
+}
+
+function platformBadge(platform?: string | null) {
+  switch (platform) {
+    case 'app':
+      return { label: 'App', cls: 'border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400', icon: Smartphone };
+    case 'admin':
+    case 'instructor':
+      return { label: titleCase(platform), cls: 'border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400', icon: ShieldCheck };
+    case 'web':
+      return { label: 'Web', cls: 'border-line bg-surface-2/60 text-ink-muted', icon: Globe };
+    default:
+      return null;
+  }
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -175,14 +189,26 @@ export function UserDetailsDialog({ userId, onClose, onEdit }: UserDetailsDialog
                     Recent login IPs
                   </p>
                   <ul className="divide-y divide-line/70 text-xs">
-                    {user.ipInsights.recentIps.slice(0, 6).map((entry, idx) => (
-                      <li key={`${entry.ip}-${entry.at}-${idx}`} className="flex items-center justify-between gap-3 py-1.5">
-                        <span className="font-mono text-ink">{entry.ip}</span>
-                        <span className="text-ink-subtle" title={formatDate(entry.at)}>
-                          {formatRelative(entry.at)}
-                        </span>
-                      </li>
-                    ))}
+                    {user.ipInsights.recentIps.slice(0, 6).map((entry, idx) => {
+                      const badge = platformBadge(entry.platform);
+                      const BadgeIcon = badge?.icon;
+                      return (
+                        <li key={`${entry.ip}-${entry.at}-${idx}`} className="flex items-center justify-between gap-3 py-1.5">
+                          <span className="flex min-w-0 items-center gap-1.5">
+                            <span className="truncate font-mono text-ink">{entry.ip}</span>
+                            {badge && BadgeIcon ? (
+                              <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-px text-[10px] font-semibold ${badge.cls}`}>
+                                <BadgeIcon className="size-2.5" aria-hidden />
+                                {badge.label}
+                              </span>
+                            ) : null}
+                          </span>
+                          <span className="shrink-0 text-ink-subtle" title={formatDate(entry.at)}>
+                            {formatRelative(entry.at)}
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               ) : null}

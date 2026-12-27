@@ -1,7 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { CalendarClock, ExternalLink, Play, RefreshCw, Video, VideoOff } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { CalendarClock, ExternalLink, Play, RefreshCw, Upload, Video, VideoOff } from 'lucide-react';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
@@ -21,7 +21,8 @@ import {
   useRecordingPlayback,
   useStartMeeting,
   useSyncAttendance,
-  useZoomStatus,
+  useTeamsStatus,
+  useUploadRecording,
 } from '../hooks';
 
 const STATE_META: Record<LiveMeetingState, { label: string; tone: BadgeTone }> = {
@@ -52,10 +53,11 @@ function AttendanceDialog({ lessonId, title, onClose }: { lessonId: string; titl
   const attendance = useLessonAttendance(lessonId, true);
   const sync = useSyncAttendance();
   const toast = useToast();
-  const rows = attendance.data ?? [];
+  const rows = attendance.data?.attendance ?? [];
+  const absent = attendance.data?.absent ?? [];
 
   return (
-    <Dialog open onClose={onClose} size="lg" title={`Attendance — ${title}`} description="Synced from Zoom participant events and meeting reports.">
+      <Dialog open onClose={onClose} size="lg" title={`Attendance — ${title}`} description="Joined participants, emails, and enrolled students who did not join.">
       <div className="space-y-3">
         <div className="flex justify-end">
           <Button
@@ -69,40 +71,76 @@ function AttendanceDialog({ lessonId, title, onClose }: { lessonId: string; titl
             disabled={sync.isPending}
           >
             <RefreshCw className={sync.isPending ? 'animate-spin' : ''} aria-hidden />
-            Sync from Zoom
+            Sync from Teams
           </Button>
         </div>
         {attendance.isPending ? (
           <Skeleton className="h-40" />
-        ) : rows.length === 0 ? (
-          <EmptyState title="No attendance yet" description="Attendance appears after participants join the Zoom meeting." />
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-line">
-            <table className="w-full text-sm">
-              <thead className="bg-surface-2/60 text-left text-xs text-ink-muted">
-                <tr>
-                  <th className="px-3 py-2 font-medium">Participant</th>
-                  <th className="px-3 py-2 font-medium">Joined</th>
-                  <th className="px-3 py-2 font-medium">Left</th>
-                  <th className="px-3 py-2 font-medium">Duration</th>
-                  <th className="px-3 py-2 font-medium">Source</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.id} className="border-t border-line">
-                    <td className="px-3 py-2">
-                      <div className="font-medium text-ink">{r.participantName || r.participantEmail || 'Guest'}</div>
-                      {r.participantEmail ? <div className="text-xs text-ink-subtle">{r.participantEmail}</div> : null}
-                    </td>
-                    <td className="px-3 py-2 text-ink-muted">{formatDateTime(r.joinTime)}</td>
-                    <td className="px-3 py-2 text-ink-muted">{formatDateTime(r.leaveTime)}</td>
-                    <td className="px-3 py-2 text-ink-muted">{formatDuration(r.durationSeconds)}</td>
-                    <td className="px-3 py-2"><Badge tone={r.source === 'report' ? 'info' : 'neutral'}>{r.source}</Badge></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="space-y-4">
+            <div>
+              <p className="mb-2 text-sm font-semibold text-ink">Joined ({rows.length})</p>
+              {rows.length === 0 ? (
+                <EmptyState title="No one joined yet" description="Joined names and emails appear after Teams attendance is synced." />
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-line">
+                  <table className="w-full text-sm">
+                    <thead className="bg-surface-2/60 text-left text-xs text-ink-muted">
+                      <tr>
+                        <th className="px-3 py-2 font-medium">Participant</th>
+                        <th className="px-3 py-2 font-medium">Email</th>
+                        <th className="px-3 py-2 font-medium">Joined</th>
+                        <th className="px-3 py-2 font-medium">Left</th>
+                        <th className="px-3 py-2 font-medium">Duration</th>
+                        <th className="px-3 py-2 font-medium">Source</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((r) => (
+                        <tr key={r.id} className="border-t border-line">
+                          <td className="px-3 py-2">
+                            <div className="font-medium text-ink">{r.participantName || 'Guest'}</div>
+                            <div className="text-xs text-ink-subtle">{r.enrolled ? 'Enrolled student' : 'Guest / not matched'}</div>
+                          </td>
+                          <td className="px-3 py-2 text-ink-muted">{r.participantEmail || 'No email from Teams'}</td>
+                          <td className="px-3 py-2 text-ink-muted">{formatDateTime(r.joinTime)}</td>
+                          <td className="px-3 py-2 text-ink-muted">{formatDateTime(r.leaveTime)}</td>
+                          <td className="px-3 py-2 text-ink-muted">{formatDuration(r.durationSeconds)}</td>
+                          <td className="px-3 py-2"><Badge tone={r.source === 'report' ? 'info' : 'neutral'}>{r.source}</Badge></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+            <div>
+              <p className="mb-2 text-sm font-semibold text-ink">Did not join ({absent.length})</p>
+              {absent.length === 0 ? (
+                <p className="text-sm text-ink-muted">Every enrolled student joined this class.</p>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-line">
+                  <table className="w-full text-sm">
+                    <thead className="bg-surface-2/60 text-left text-xs text-ink-muted">
+                      <tr>
+                        <th className="px-3 py-2 font-medium">Student</th>
+                        <th className="px-3 py-2 font-medium">Email</th>
+                        <th className="px-3 py-2 font-medium">Enrollment</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {absent.map((student) => (
+                        <tr key={student.studentId} className="border-t border-line">
+                          <td className="px-3 py-2 font-medium text-ink">{student.name}</td>
+                          <td className="px-3 py-2 text-ink-muted">{student.email || 'No email'}</td>
+                          <td className="px-3 py-2 text-ink-muted">{student.enrollmentStatus}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -117,18 +155,23 @@ export function LiveMeetingsManagement() {
 
   const courses = useCoursesList({ page: 1, limit: 100, courseType: 'LIVE_SESSION' });
   const liveCourses = useMemo(() => courses.data?.data ?? [], [courses.data]);
-  const zoom = useZoomStatus();
+  const teams = useTeamsStatus();
   const sessions = useCourseLiveSessions(courseId || null);
   const recordings = useLiveRecordings({ courseId: courseId || undefined }, Boolean(courseId));
   const start = useStartMeeting(courseId || null);
   const cancel = useCancelMeeting(courseId || null);
   const createNow = useCreateMeetingNow(courseId || null);
   const playback = useRecordingPlayback();
+  const uploadRecording = useUploadRecording(courseId || null);
+  const uploadInputRef = useRef<HTMLInputElement>(null);
+  const [uploadLessonId, setUploadLessonId] = useState<string | null>(null);
 
   const meetings = sessions.data ?? [];
   const recByLesson = useMemo(() => {
     const map = new Map<string, { id: string; status: string }>();
-    for (const r of recordings.data ?? []) map.set(r.lessonId, { id: r.id, status: r.status });
+    for (const r of recordings.data ?? []) {
+      if (!map.has(r.lessonId)) map.set(r.lessonId, { id: r.id, status: r.status });
+    }
     return map;
   }, [recordings.data]);
 
@@ -139,7 +182,7 @@ export function LiveMeetingsManagement() {
           window.open(r.startUrl, '_blank', 'noopener,noreferrer');
           toast.success('Meeting opened', 'Host controls launched in a new tab.');
         } else {
-          toast.error('No start URL', 'Zoom meeting is not ready yet.');
+          toast.error('No start URL', 'Teams meeting is not ready yet.');
         }
       },
       onError: (e) => toast.error('Could not start meeting', e instanceof Error ? e.message : undefined),
@@ -157,11 +200,11 @@ export function LiveMeetingsManagement() {
     <div>
       <PageHeader
         title="Live Sessions"
-        description="Day-wise Zoom meetings, attendance and recordings for live courses."
+        description="Day-wise Microsoft Teams meetings, attendance and recordings for live courses."
         actions={
-          zoom.data ? (
-            <Badge tone={zoom.data.configured ? 'success' : 'warning'}>
-              Zoom {zoom.data.configured ? 'connected' : 'not configured'}
+          teams.data ? (
+            <Badge tone={teams.data.configured ? 'success' : 'warning'}>
+              Teams {teams.data.configured ? 'connected' : 'not configured'}
             </Badge>
           ) : null
         }
@@ -193,7 +236,7 @@ export function LiveMeetingsManagement() {
           <EmptyState
             icon={<CalendarClock className="size-5" aria-hidden />}
             title="No live sessions"
-            description="Add lessons of type 'live' to this course's curriculum and schedule their date and time. Zoom meetings are created automatically 30 minutes before each class."
+            description="Add lessons of type 'live' to this course's curriculum and schedule their date and time. Teams meetings are created automatically 30 minutes before each published class."
           />
         ) : (
           <div className="overflow-x-auto rounded-xl border border-line">
@@ -221,6 +264,12 @@ export function LiveMeetingsManagement() {
                           {m.title}
                         </div>
                         <div className="text-xs text-ink-subtle">{m.timezone}</div>
+                        {m.meetingId ? <div className="mt-1 break-all font-mono text-[11px] text-ink-subtle">{m.meetingId}</div> : null}
+                        {m.joinUrl ? (
+                          <a href={m.joinUrl} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline">
+                            <ExternalLink className="size-3" aria-hidden /> Open Teams join link
+                          </a>
+                        ) : null}
                       </td>
                       <td className="px-3 py-2 text-ink-muted">
                         <div>{formatDateTime(m.startsAt)}</div>
@@ -247,7 +296,7 @@ export function LiveMeetingsManagement() {
                       <td className="px-3 py-2">
                         <div className="flex flex-wrap justify-end gap-1.5">
                           {m.hasMeeting && m.state !== 'cancelled' && m.state !== 'ended' ? (
-                            <Button variant="primary" onClick={() => handleStart(m)} disabled={start.isPending} title="Open Zoom host controls">
+                            <Button variant="primary" onClick={() => handleStart(m)} disabled={start.isPending} title="Open Teams meeting">
                               <Video className="size-4" aria-hidden /> Start
                             </Button>
                           ) : null}
@@ -282,6 +331,19 @@ export function LiveMeetingsManagement() {
                           <Button variant="secondary" onClick={() => setAttendanceFor({ id: m.lessonId, title: m.title })}>
                             Attendance
                           </Button>
+                          {m.state !== 'cancelled' ? (
+                            <Button
+                              variant="secondary"
+                              disabled={uploadRecording.isPending}
+                              onClick={() => {
+                                setUploadLessonId(m.lessonId);
+                                uploadInputRef.current?.click();
+                              }}
+                            >
+                              <Upload className="size-4" aria-hidden />
+                              {recItem?.status === 'available' ? 'Replace video' : 'Upload video'}
+                            </Button>
+                          ) : null}
                           {m.joinUrl ? (
                             <a href={m.joinUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
                               <ExternalLink className="size-3" aria-hidden /> Join link
@@ -297,6 +359,26 @@ export function LiveMeetingsManagement() {
           </div>
         )
       ) : null}
+
+      <input
+        ref={uploadInputRef}
+        type="file"
+        accept="video/mp4,.mp4"
+        className="hidden"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          const lessonId = uploadLessonId;
+          event.target.value = '';
+          if (!file || !lessonId) return;
+          uploadRecording.mutate(
+            { lessonId, file },
+            {
+              onSuccess: () => toast.success('Recording uploaded', 'Students can watch this video on the live lesson.'),
+              onError: (e) => toast.error('Upload failed', e instanceof Error ? e.message : undefined),
+            }
+          );
+        }}
+      />
 
       {attendanceFor ? (
         <AttendanceDialog lessonId={attendanceFor.id} title={attendanceFor.title} onClose={() => setAttendanceFor(null)} />

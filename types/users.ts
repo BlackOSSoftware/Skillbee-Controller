@@ -4,6 +4,8 @@ import type { AuthUser, UserStatus } from './auth';
 export interface LoginHistoryEntry {
   ip: string;
   userAgent?: string | null;
+  /** 'app' | 'web' | 'admin' | 'instructor' — which client logged in. */
+  platform?: string | null;
   at: string;
 }
 

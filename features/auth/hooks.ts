@@ -60,6 +60,18 @@ export function useUpdateProfileMutation() {
   });
 }
 
+export function useForgotPasswordMutation() {
+  return useMutation({
+    mutationFn: (email: string) => authService.forgotPassword(email),
+  });
+}
+
+export function useResetPasswordMutation() {
+  return useMutation({
+    mutationFn: (input: { token: string; password: string }) => authService.resetPassword(input),
+  });
+}
+
 /** The admin guard redirects to /login once the session becomes null. */
 export function useLogoutMutation() {
   const queryClient = useQueryClient();

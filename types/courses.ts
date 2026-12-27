@@ -223,6 +223,30 @@ export interface CourseInput {
 export type UpdateCourseInput = Partial<CourseInput>;
 
 /** GET /admin/courses/:id/analytics → data.analytics. */
+export interface CourseLiveReportPerson {
+  name: string;
+  email: string;
+  enrolled?: boolean;
+  durationSeconds?: number;
+  studentId?: string;
+  enrollmentStatus?: string;
+}
+
+export interface CourseLiveReportSession {
+  lessonId: string;
+  title: string;
+  dayNumber: number | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  recordingStatus: string;
+  joinedCount: number;
+  enrolledJoinedCount: number;
+  absentCount: number;
+  guestCount: number;
+  joined: CourseLiveReportPerson[];
+  absent: CourseLiveReportPerson[];
+}
+
 export interface CourseAnalytics {
   totalEnrollments: number;
   activeEnrollments: number;
@@ -235,6 +259,11 @@ export interface CourseAnalytics {
   courseStatus: CourseStatus;
   createdAt: string;
   publishedAt: string | null;
+  liveReport?: {
+    sessionCount: number;
+    recordingsAvailable: number;
+    sessions: CourseLiveReportSession[];
+  } | null;
 }
 
 export type TopicStatus = 'draft' | 'published' | 'archived';

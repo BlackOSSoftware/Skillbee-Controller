@@ -151,7 +151,7 @@ export const MODULES: ModuleDefinition[] = [
     slug: 'live-sessions',
     href: '/live-sessions',
     label: 'Live Sessions',
-    description: 'Zoom meetings, attendance and recordings for live courses.',
+    description: 'Microsoft Teams meetings, attendance and recordings for live courses.',
     icon: Video,
     group: 'Learning',
     status: 'live',
@@ -163,6 +163,7 @@ export const MODULES: ModuleDefinition[] = [
       { method: 'POST', path: '/admin/lessons/:lessonId/live-session/cancel' },
       { method: 'GET', path: '/admin/lessons/:lessonId/attendance' },
       { method: 'GET', path: '/admin/live-recordings' },
+      { method: 'POST', path: '/admin/lessons/:lessonId/recording/upload' },
     ],
   },
   {

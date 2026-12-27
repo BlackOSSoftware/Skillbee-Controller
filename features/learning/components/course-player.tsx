@@ -12,7 +12,7 @@ import { useToast } from '@/providers/toast-provider';
 import type { LearningLesson, LearningTopic } from '@/types/learning';
 import { formatDateTime } from '@/features/assignments/display';
 import { formatBytes, formatClock, LESSON_TYPE_META } from '@/features/curriculum/display';
-import { useDownloadLessonAttachment, useDownloadResource, useLearningAttachments, useLearningCurriculum, useLearningLesson } from '../hooks';
+import { useDownloadLessonAttachment, useDownloadResource, useLearnerLiveSession, useLearnerRecordingPlayback, useLearningAttachments, useLearningCurriculum, useLearningLesson } from '../hooks';
 import { ProtectedVideo } from './protected-video';
 
 function AccessError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
@@ -87,6 +87,63 @@ function LessonAttachments({ lesson }: { lesson: LearningLesson }) {
   );
 }
 
+function LiveLessonBody({ lesson }: { lesson: LearningLesson }) {
+  const live = lesson.content?.liveSession;
+  const session = useLearnerLiveSession(lesson.id);
+  const playback = useLearnerRecordingPlayback();
+  const toast = useToast();
+  const data = session.data;
+  const canJoin = Boolean(data?.canJoin && data.joinUrl);
+  const recordingReady = data?.recording.status === 'available' && Boolean(data.recording.recordingId);
+  const ended = data?.state === 'ended' || data?.state === 'cancelled' || data?.state === 'failed';
+
+  return (
+    <div className="rounded-lg border border-line p-4">
+      <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+        <div>
+          <dt className="text-xs text-ink-subtle">Starts</dt>
+          <dd className="text-ink">{formatDateTime(data?.startsAt ?? live?.startsAt ?? null)}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-ink-subtle">Ends</dt>
+          <dd className="text-ink">{formatDateTime(data?.endsAt ?? live?.endsAt ?? null)}</dd>
+        </div>
+      </dl>
+      {(data?.instructions || live?.instructions) ? (
+        <p className="mt-3 whitespace-pre-wrap text-sm text-ink-muted">{data?.instructions || live?.instructions}</p>
+      ) : null}
+      {session.isPending ? <p className="mt-3 text-xs text-ink-subtle">Checking class access…</p> : null}
+      {canJoin && data?.joinUrl ? (
+        <a href={data.joinUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-fg hover:bg-primary-hover">
+          Open Teams join link
+          <ExternalLink className="size-3.5" aria-hidden />
+        </a>
+      ) : null}
+      {recordingReady && data?.recording.recordingId ? (
+        <button
+          type="button"
+          className="mt-4 inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-fg hover:bg-primary-hover"
+          onClick={() =>
+            playback.mutate(data.recording.recordingId as string, {
+              onSuccess: (result) => window.open(result.playbackUrl, '_blank', 'noopener,noreferrer'),
+              onError: (error) => toast.error('Playback unavailable', error instanceof Error ? error.message : undefined),
+            })
+          }
+        >
+          Watch recording
+        </button>
+      ) : null}
+      {!session.isPending && !canJoin && !recordingReady ? (
+        <p className="mt-3 text-xs text-ink-subtle">
+          {ended
+            ? 'This class has ended. The Teams join link is hidden. The recording will appear here after it is uploaded.'
+            : 'The Teams join link appears here when this class is open to join.'}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 function LessonBody({ lesson }: { lesson: LearningLesson }) {
   const c = lesson.content;
   if (lesson.type === 'video') return <ProtectedVideo key={lesson.id} lesson={lesson} />;
@@ -100,32 +157,7 @@ function LessonBody({ lesson }: { lesson: LearningLesson }) {
       <div className="lesson-html text-[15px] leading-relaxed text-ink" dangerouslySetInnerHTML={{ __html: body }} />
     );
   }
-  if (lesson.type === 'live') {
-    const live = c?.liveSession;
-    return (
-      <div className="rounded-lg border border-line p-4">
-        <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-xs text-ink-subtle">Starts</dt>
-            <dd className="text-ink">{formatDateTime(live?.startsAt ?? null)}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-ink-subtle">Ends</dt>
-            <dd className="text-ink">{formatDateTime(live?.endsAt ?? null)}</dd>
-          </div>
-        </dl>
-        {live?.instructions ? <p className="mt-3 whitespace-pre-wrap text-sm text-ink-muted">{live.instructions}</p> : null}
-        {live?.meetingUrl ? (
-          <a href={live.meetingUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-fg hover:bg-primary-hover">
-            Join session
-            <ExternalLink className="size-3.5" aria-hidden />
-          </a>
-        ) : (
-          <p className="mt-3 text-xs text-ink-subtle">The joining link is shown to enrolled learners.</p>
-        )}
-      </div>
-    );
-  }
+  if (lesson.type === 'live') return <LiveLessonBody lesson={lesson} />;
   return c?.resourceContent?.instructions ? <p className="whitespace-pre-wrap text-sm text-ink-muted">{c.resourceContent.instructions}</p> : null;
 }
 

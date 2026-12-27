@@ -9,7 +9,7 @@ export type LiveMeetingState =
   | 'cancelled'
   | 'failed';
 
-export type ZoomMeetingStatus =
+export type MeetingStatus =
   | 'none'
   | 'scheduled'
   | 'creating'
@@ -18,6 +18,9 @@ export type ZoomMeetingStatus =
   | 'ended'
   | 'cancelled'
   | 'failed';
+
+/** @deprecated Use MeetingStatus. Kept so existing admin screens keep compiling. */
+export type ZoomMeetingStatus = MeetingStatus;
 
 export type RecordingStatus = 'not_started' | 'processing' | 'available' | 'failed';
 
@@ -32,6 +35,9 @@ export interface LiveSessionMeeting {
   timezone: string;
   durationMinutes: number | null;
   instructorId: string | null;
+  meetingProvider?: string;
+  meetingStatus?: MeetingStatus;
+  meetingId?: string | null;
   zoomMeetingStatus: ZoomMeetingStatus;
   recordingStatus: RecordingStatus;
   recordingAvailableAt: string | null;
@@ -58,18 +64,17 @@ export interface LiveSessionDetail {
     durationMinutes?: number | null;
     joinWindowMinutes?: number | null;
     instructorId?: string | null;
-    zoomMeetingId?: string | null;
-    zoomMeetingUuid?: string | null;
-    zoomJoinUrl?: string | null;
-    zoomStartUrl?: string | null;
-    zoomPassword?: string | null;
+    meetingId?: string | null;
+    meetingJoinUrl?: string | null;
+    hostMeetingUrl?: string | null;
+    meetingStatus?: MeetingStatus;
     zoomMeetingStatus?: ZoomMeetingStatus;
-    zoomCreatedAt?: string | null;
     recordingStatus?: RecordingStatus;
     recordingAvailableAt?: string | null;
   } | null;
   state: LiveMeetingState;
-  zoomConfigured: boolean;
+  teamsConfigured: boolean;
+  zoomConfigured?: boolean;
 }
 
 export interface StartMeetingResult {
@@ -85,11 +90,31 @@ export interface AttendanceRecord {
   studentId: string | null;
   participantName: string;
   participantEmail: string;
+  enrolled?: boolean;
   joinTime: string | null;
   leaveTime: string | null;
   durationSeconds: number;
   status: string;
   source: string;
+}
+
+export interface AbsentStudent {
+  studentId: string;
+  name: string;
+  email: string;
+  enrollmentStatus: string;
+}
+
+export interface AttendanceReport {
+  attendance: AttendanceRecord[];
+  absent: AbsentStudent[];
+  summary: {
+    joinedCount: number;
+    enrolledJoinedCount: number;
+    absentCount: number;
+    guestCount: number;
+    recordingStatus: RecordingStatus;
+  };
 }
 
 export interface LiveRecordingItem {
@@ -114,9 +139,16 @@ export interface RecordingPlayback {
   fileType: string;
 }
 
-export interface ZoomStatus {
+export interface TeamsStatus {
   enabled: boolean;
   configured: boolean;
-  hostEmail: string;
-  apiBaseUrl: string;
+  provider: string;
+  organizer: string;
+  autoRecording: boolean;
+  attendanceSync: boolean;
+  recordingSync: boolean;
+  webhookEnabled: boolean;
 }
+
+/** @deprecated Status endpoint now reports Microsoft Teams. */
+export type ZoomStatus = TeamsStatus;

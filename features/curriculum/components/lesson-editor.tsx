@@ -17,6 +17,7 @@ import { LESSON_TYPES, type AdminLesson, type LessonStatus, type LessonType, typ
 import { Toggle } from '@/features/courses/components/form-controls';
 import { formatDateTime } from '@/features/assignments/display';
 import { useCourseDetail } from '@/features/courses/hooks';
+import { useLiveRecordings, useRecordingPlayback } from '@/features/live-meetings/hooks';
 import { curriculumPolicy, useAdminLesson, useArchiveLesson, useDuplicateLesson, useLessonAttachments, useLessonPreview, useLessonStatus, useUpdateLesson } from '../hooks';
 import { formatClock, fromLocalInput, LESSON_TYPE_META, LessonStatusBadge, lessonStatusLabel, toLocalInput, VideoStatusBadge } from '../display';
 import { LessonAttachmentsPanel } from './lesson-attachments-panel';
@@ -206,8 +207,7 @@ function LiveContentForm({ lesson, canWrite }: { lesson: AdminLesson; canWrite: 
   const course = useCourseDetail(lesson.courseId);
   const instructors = course.data?.instructors ?? [];
   const initial = {
-    meetingProvider: l.meetingProvider ?? '',
-    meetingUrl: l.meetingUrl ?? '',
+    meetingProvider: 'teams',
     startsAt: toLocalInput(l.startsAt),
     endsAt: toLocalInput(l.endsAt),
     timezone: l.timezone ?? '',
@@ -229,13 +229,6 @@ function LiveContentForm({ lesson, canWrite }: { lesson: AdminLesson; canWrite: 
   function submit(e: FormEvent) {
     e.preventDefault();
     const found: Record<string, string> = {};
-    if (v.meetingUrl) {
-      try {
-        new URL(v.meetingUrl);
-      } catch {
-        found.meetingUrl = 'Enter a full URL, e.g. https://meet.example.com/abc.';
-      }
-    }
     if (v.startsAt && v.endsAt && new Date(v.startsAt) >= new Date(v.endsAt)) found.endsAt = 'Must be after the start.';
     if (v.instructions.length > 2000) found.instructions = '2,000 characters or less.';
     if (v.dayNumber.trim() && (!Number.isInteger(Number(v.dayNumber)) || Number(v.dayNumber) < 1)) found.dayNumber = 'Whole number, 1 or more.';
@@ -244,8 +237,7 @@ function LiveContentForm({ lesson, canWrite }: { lesson: AdminLesson; canWrite: 
     setErrors(found);
     if (Object.values(found).some(Boolean)) return;
     const live: LiveSession = {};
-    if (v.meetingProvider.trim()) live.meetingProvider = v.meetingProvider.trim();
-    if (v.meetingUrl.trim()) live.meetingUrl = v.meetingUrl.trim();
+    live.meetingProvider = 'teams';
     const starts = fromLocalInput(v.startsAt);
     const ends = fromLocalInput(v.endsAt);
     if (starts) live.startsAt = starts;
@@ -259,8 +251,14 @@ function LiveContentForm({ lesson, canWrite }: { lesson: AdminLesson; canWrite: 
     save({ liveSession: live });
   }
 
-  const zoomStatus = l.zoomMeetingStatus;
+  const meetingStatus = l.meetingStatus ?? l.zoomMeetingStatus;
   const recStatus = l.recordingStatus;
+  const meetingEnded = meetingStatus === 'ended' || meetingStatus === 'cancelled' || meetingStatus === 'failed' || Boolean(l.endsAt && new Date(l.endsAt).getTime() < Date.now());
+  const showJoinLink = Boolean(l.meetingJoinUrl) && !meetingEnded;
+  const recordings = useLiveRecordings({ lessonId: lesson.id }, lesson.type === 'live');
+  const playback = useRecordingPlayback();
+  const toast = useToast();
+  const availableRecording = (recordings.data ?? []).find((item) => item.status === 'available');
 
   return (
     <form id="lesson-live" onSubmit={submit} noValidate className="space-y-4">
@@ -281,16 +279,21 @@ function LiveContentForm({ lesson, canWrite }: { lesson: AdminLesson; canWrite: 
           </Field>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field id="lv-provider" label="Provider" hint="e.g. Zoom, Google Meet">
-            <Input id="lv-provider" value={v.meetingProvider} onChange={(e) => set('meetingProvider', e.target.value)} aria-describedby="lv-provider-msg" />
+          <Field id="lv-provider" label="Provider" hint="Microsoft Teams is the live meeting provider">
+            <Input id="lv-provider" value="Microsoft Teams" readOnly aria-describedby="lv-provider-msg" />
           </Field>
           <Field id="lv-timezone" label="Timezone" hint="IANA name, e.g. Asia/Kolkata">
             <Input id="lv-timezone" value={v.timezone} onChange={(e) => set('timezone', e.target.value)} aria-describedby="lv-timezone-msg" />
           </Field>
         </div>
-        <Field id="lv-url" label="Meeting URL" error={errors.meetingUrl} hint="Manual fallback link — shown only to enrolled learners and staff. Zoom meetings are created automatically before class.">
-          <Input id="lv-url" type="url" value={v.meetingUrl} onChange={(e) => set('meetingUrl', e.target.value)} aria-invalid={Boolean(errors.meetingUrl)} aria-describedby="lv-url-msg" />
-        </Field>
+        {showJoinLink ? (
+          <a href={l.meetingJoinUrl ?? undefined} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+            <ExternalLink className="size-3" aria-hidden />
+            Open Teams join link
+          </a>
+        ) : meetingEnded ? (
+          <p className="text-xs text-ink-muted">This class has ended. The Teams join link is hidden from instructors and students.</p>
+        ) : null}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id="lv-start" label="Starts">
             <Input id="lv-start" type="datetime-local" value={v.startsAt} onChange={(e) => set('startsAt', e.target.value)} />
@@ -312,16 +315,16 @@ function LiveContentForm({ lesson, canWrite }: { lesson: AdminLesson; canWrite: 
         </Field>
         <p className="flex items-start gap-1.5 text-xs text-ink-subtle">
           <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-          Publishing requires a start and end time. When Zoom is configured, the meeting is created automatically 30 minutes before class.
+          Publishing requires a start and end time. When Microsoft Teams is configured, the meeting is created automatically 30 minutes before a published class.
         </p>
       </fieldset>
 
-      {zoomStatus && zoomStatus !== 'none' ? (
+      {meetingStatus && meetingStatus !== 'none' ? (
         <div className="rounded-xl border border-line bg-surface-2/50 px-4 py-3 text-sm">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">Zoom meeting</span>
-            <Badge tone={zoomStatus === 'live' ? 'success' : zoomStatus === 'ready' || zoomStatus === 'ended' ? 'info' : zoomStatus === 'failed' || zoomStatus === 'cancelled' ? 'danger' : 'neutral'}>
-              {zoomStatus.replace(/_/g, ' ')}
+            <span className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">Teams meeting</span>
+            <Badge tone={meetingStatus === 'live' ? 'success' : meetingStatus === 'ready' || meetingStatus === 'ended' ? 'info' : meetingStatus === 'failed' || meetingStatus === 'cancelled' ? 'danger' : 'neutral'}>
+              {meetingStatus.replace(/_/g, ' ')}
             </Badge>
             {recStatus && recStatus !== 'not_started' ? (
               <Badge tone={recStatus === 'available' ? 'success' : recStatus === 'failed' ? 'danger' : 'warning'}>
@@ -329,9 +332,36 @@ function LiveContentForm({ lesson, canWrite }: { lesson: AdminLesson; canWrite: 
               </Badge>
             ) : null}
           </div>
-          {l.zoomJoinUrl ? (
-            <p className="mt-2 break-all text-xs text-ink-muted">
-              Join URL: <span className="font-mono">{l.zoomJoinUrl}</span>
+          {showJoinLink ? (
+            <a href={l.meetingJoinUrl ?? undefined} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+              <ExternalLink className="size-3" aria-hidden />
+              Open Teams join link
+            </a>
+          ) : null}
+          {availableRecording ? (
+            <button
+              type="button"
+              className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+              onClick={() =>
+                playback.mutate(availableRecording.id, {
+                  onSuccess: (result) => window.open(result.playbackUrl, '_blank', 'noopener,noreferrer'),
+                  onError: (error) => toast.error('Playback unavailable', error instanceof Error ? error.message : undefined),
+                })
+              }
+            >
+              <PlayCircle className="size-3" aria-hidden />
+              Watch recording
+            </button>
+          ) : recordings.isPending ? (
+            <p className="mt-2 text-xs text-ink-muted">Checking recording…</p>
+          ) : meetingEnded ? (
+            <p className="mt-2 text-xs text-ink-muted">
+              {recStatus === 'processing' ? 'Recording is processing. Instructors and students will see it after upload finishes.' : 'Recording is not uploaded yet. Instructors and students will not see a Teams join link for this ended class.'}
+            </p>
+          ) : null}
+          {l.meetingId ? (
+            <p className="mt-1 break-all text-xs text-ink-muted">
+              Meeting ID: <span className="font-mono">{l.meetingId}</span>
             </p>
           ) : null}
           <p className="mt-1 text-xs text-ink-subtle">
@@ -419,7 +449,7 @@ function readiness(lesson: AdminLesson): Array<{ ok: boolean; label: string }> {
     const l = c.liveSession;
     return [
       { ok: Boolean(l?.startsAt && l?.endsAt && new Date(l.startsAt) < new Date(l.endsAt)), label: 'Start and end time are set' },
-      { ok: Boolean(l?.meetingUrl || l?.zoomMeetingId), label: 'Meeting link exists or Zoom will auto-create it' },
+      { ok: Boolean(l?.meetingJoinUrl || l?.meetingId), label: 'Meeting link exists or Teams will auto-create it' },
     ];
   }
   return [{ ok: Boolean(c.resourceContent?.resourceIds.length), label: 'At least one resource is linked (archived files must be unlinked in Lesson content)' }];
@@ -662,7 +692,20 @@ function PreviewPanel({ lesson }: { lesson: AdminLesson }) {
                 </div>
                 <div className="sm:col-span-2">
                   <dt className="text-xs text-ink-subtle">Meeting</dt>
-                  <dd className="break-all">{p.content.liveSession?.meetingUrl ?? '—'}</dd>
+                  <dd>
+                    {p.content.liveSession?.meetingJoinUrl &&
+                    p.content.liveSession.meetingStatus !== 'ended' &&
+                    p.content.liveSession.meetingStatus !== 'cancelled' &&
+                    !(p.content.liveSession.endsAt && new Date(p.content.liveSession.endsAt).getTime() < Date.now()) ? (
+                      <a href={p.content.liveSession.meetingJoinUrl} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+                        Open Teams join link
+                      </a>
+                    ) : p.content.liveSession?.recordingStatus === 'available' ? (
+                      'Recording available'
+                    ) : (
+                      'Join link hidden after the class ends'
+                    )}
+                  </dd>
                 </div>
               </dl>
             ) : (

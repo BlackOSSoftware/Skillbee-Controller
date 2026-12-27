@@ -38,10 +38,10 @@ export function useLiveRecordings(params: { courseId?: string; lessonId?: string
   });
 }
 
-export function useZoomStatus(enabled = true) {
+export function useTeamsStatus(enabled = true) {
   return useQuery({
-    queryKey: queryKeys.liveMeetings.zoomStatus(),
-    queryFn: () => liveMeetingsService.zoomStatus(),
+    queryKey: queryKeys.liveMeetings.teamsStatus(),
+    queryFn: () => liveMeetingsService.teamsStatus(),
     enabled,
     staleTime: 5 * 60_000,
   });
@@ -90,5 +90,14 @@ export function useSyncAttendance(courseId?: string | null) {
 export function useRecordingPlayback() {
   return useMutation({
     mutationFn: (recordingId: string) => liveMeetingsService.recordingPlayback(recordingId),
+  });
+}
+
+export function useUploadRecording(courseId?: string | null) {
+  const invalidate = useInvalidateSessions(courseId);
+  return useMutation({
+    mutationFn: ({ lessonId, file }: { lessonId: string; file: File }) =>
+      liveMeetingsService.uploadRecording(lessonId, file),
+    onSuccess: invalidate,
   });
 }

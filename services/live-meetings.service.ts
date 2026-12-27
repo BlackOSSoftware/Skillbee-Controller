@@ -2,14 +2,14 @@ import { apiClient } from '@/lib/api-client';
 import { compactParams } from '@/lib/compact-params';
 import type { ApiEnvelope } from '@/types/api';
 import type {
-  AttendanceRecord,
+  AttendanceReport,
   LiveMeetingState,
   LiveRecordingItem,
   LiveSessionDetail,
   LiveSessionMeeting,
   RecordingPlayback,
   StartMeetingResult,
-  ZoomStatus,
+  TeamsStatus,
 } from '@/types/live-meetings';
 
 export const liveMeetingsService = {
@@ -54,11 +54,9 @@ export const liveMeetingsService = {
   },
 
   /** GET /admin/lessons/:lessonId/attendance */
-  async listAttendance(lessonId: string): Promise<AttendanceRecord[]> {
-    const res = await apiClient.get<ApiEnvelope<{ attendance: AttendanceRecord[] }>>(
-      `/admin/lessons/${lessonId}/attendance`
-    );
-    return res.data.data.attendance;
+  async listAttendance(lessonId: string): Promise<AttendanceReport> {
+    const res = await apiClient.get<ApiEnvelope<AttendanceReport>>(`/admin/lessons/${lessonId}/attendance`);
+    return res.data.data;
   },
 
   /** POST /admin/lessons/:lessonId/attendance/sync */
@@ -67,6 +65,18 @@ export const liveMeetingsService = {
       `/admin/lessons/${lessonId}/attendance/sync`
     );
     return res.data.data;
+  },
+
+  /** POST /admin/lessons/:lessonId/recording/upload — manual MP4 for a live lesson. */
+  async uploadRecording(lessonId: string, file: File): Promise<LiveRecordingItem> {
+    const form = new FormData();
+    form.append('file', file);
+    const res = await apiClient.post<ApiEnvelope<{ recording: LiveRecordingItem }>>(
+      `/admin/lessons/${lessonId}/recording/upload`,
+      form,
+      { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 0 }
+    );
+    return res.data.data.recording;
   },
 
   /** GET /admin/live-recordings?courseId=&lessonId= */
@@ -86,9 +96,9 @@ export const liveMeetingsService = {
     return res.data.data;
   },
 
-  /** GET /admin/zoom/status */
-  async zoomStatus(): Promise<ZoomStatus> {
-    const res = await apiClient.get<ApiEnvelope<ZoomStatus>>('/admin/zoom/status');
+  /** GET /admin/teams/status */
+  async teamsStatus(): Promise<TeamsStatus> {
+    const res = await apiClient.get<ApiEnvelope<TeamsStatus>>('/admin/teams/status');
     return res.data.data;
   },
 };
