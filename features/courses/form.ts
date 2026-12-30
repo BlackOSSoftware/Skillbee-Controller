@@ -75,6 +75,8 @@ export interface CourseFormValues {
     purchaseWindowEnabled: boolean;
     purchaseStartAt: string;
     purchaseEndAt: string;
+    partialPaymentEnabled: boolean;
+    installmentCount: string;
   };
 }
 
@@ -197,6 +199,8 @@ export function initialCourseValues(course?: Course | null): CourseFormValues {
       purchaseWindowEnabled: p?.purchaseAvailability?.enabled ?? true,
       purchaseStartAt: toLocalInput(p?.purchaseAvailability?.startAt),
       purchaseEndAt: toLocalInput(p?.purchaseAvailability?.endAt),
+      partialPaymentEnabled: p?.partialPayment?.enabled ?? false,
+      installmentCount: num(p?.partialPayment?.installments ?? 3),
     },
   };
 }
@@ -416,6 +420,15 @@ export function validateCourseForm(v: CourseFormValues): CourseFormErrors {
   }
   numberIn(errors, 'pricing.taxConfiguration.taxPercent', p.taxPercent, { min: 0, max: 100, label: 'Tax percent' });
   length(errors, 'pricing.taxConfiguration.taxClass', p.taxClass, 50, 'Tax class');
+  if (p.partialPaymentEnabled) {
+    if (p.type !== 'paid') {
+      errors['pricing.partialPaymentEnabled'] = 'Partial payment is only available for paid courses.';
+    }
+    const count = Number(p.installmentCount);
+    if (!Number.isInteger(count) || count < 2 || count > 12) {
+      errors['pricing.installmentCount'] = 'Installments must be a whole number between 2 and 12.';
+    }
+  }
 
   if (v.courseType === 'LIVE_SESSION') {
     length(errors, 'liveSession.batchName', v.liveSession.batchName, 200, 'Batch name');

@@ -107,6 +107,7 @@ export interface CoursePricing {
   automaticEnrollmentEnabled?: boolean;
   taxConfiguration?: CourseTaxConfiguration;
   purchaseAvailability?: CoursePurchaseAvailability;
+  partialPayment?: { enabled?: boolean; installments?: number };
 }
 
 export interface CourseInstructor {

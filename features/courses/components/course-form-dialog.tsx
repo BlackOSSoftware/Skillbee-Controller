@@ -854,6 +854,34 @@ export function CourseFormDialog({ mode, course, onClose, onSaved }: CourseFormD
                         </div>
                       </div>
                     ) : null}
+                    {p.type === 'paid' ? (
+                      <div className="rounded-xl border border-line bg-surface-2/40 p-4">
+                        <Toggle
+                          id="price-partial"
+                          label="Allow partial payment"
+                          description="Students can pay in installments; each payment unlocks that fraction of the course."
+                          checked={p.partialPaymentEnabled}
+                          onChange={(v) => patchNested('pricing', { partialPaymentEnabled: v }, ['pricing.partialPaymentEnabled', 'pricing.installmentCount'])}
+                        />
+                        {p.partialPaymentEnabled ? (
+                          <div className="mt-3">
+                            <Field id="price-installments" label="Number of installments" error={err('pricing.installmentCount')} hint="2–12 equal parts; the last part takes any remainder.">
+                              <Input
+                                id="price-installments"
+                                type="number"
+                                min={2}
+                                max={12}
+                                step={1}
+                                value={p.installmentCount}
+                                onChange={(e) => patchNested('pricing', { installmentCount: e.target.value }, ['pricing.installmentCount'])}
+                                aria-invalid={Boolean(err('pricing.installmentCount'))}
+                                aria-describedby="price-installments-msg"
+                              />
+                            </Field>
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
                 </Panel>
               </div>
